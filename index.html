@@ -35,7 +35,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 <span class="n">Synths ↑</span><span class="s">↓ Forest</span><span class="w">← Calm</span><span class="e">Focus →</span><span id="hint"></span><span id="breath" aria-hidden="true"></span></div>
 
 <style>
-#main{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:center;padding-top:20px}
+#main{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:start;padding-top:20px}#main>div{min-height:84px;display:grid;align-content:center}
+@media (max-width:860px){#main{padding-right:48px}}
 #play{width:84px;height:84px;border-radius:50%;background:var(--hot);color:#0d2622;display:grid;place-items:center}
 #play svg{width:34px;height:34px;fill:currentColor}
 #say{margin:0;font-size:22px;font-weight:600;line-height:1.2}
@@ -58,42 +59,61 @@ details p{margin:0 0 14px;color:var(--soft);max-width:62ch}details a{color:var(-
 .acts{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0 40px;border-top:1px solid var(--line)}
 .acts button{border:1px solid #47695f;border-radius:12px;padding:0 18px}
 </style>
-<div class="wrap">
+<div id="deck"><div class="wrap">
 <div id="main"><button id="play" aria-label="Play"></button><div><p id="say" role="status">Ready to play</p><p id="sub">Drag the sun to change the mix</p></div></div>
 <style>
-#walk{margin-top:16px;padding:14px 16px 6px;background:#16352f;border-radius:16px}
-#kapy{margin:0;font-weight:500}#kapy+p{margin:2px 0 10px;color:var(--soft);font-size:15px}
-#wb{display:flex;flex-wrap:wrap;gap:8px}#wb button{border:1px solid #47695f;border-radius:12px;padding:0 16px}#wb button:first-child{background:var(--hot);border-color:var(--hot);color:#0d2622;font-weight:600}
-#walk .chk{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}#walk .chk input{width:24px;height:24px;margin:0;accent-color:var(--hot);flex:none}
+/* the dock: one quiet icon on the right edge, level with the play button. It opens to the path tools and the presets */
+#deck{position:relative}
+#dock{position:absolute;right:12px;top:38px;z-index:5}
+#dock-b{position:relative;z-index:1;display:grid;place-items:center;width:48px;height:48px;border-radius:24px;color:var(--soft);opacity:.55;transition:opacity .25s,color .25s}
+#dock.walking #dock-b{color:var(--hot)}#dock-b:hover,#dock-b:focus-visible,#dock.open #dock-b,#dock.drawing #dock-b{opacity:1}
+#dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dock-b .x,#dock.drawing #dock-b .p{display:none}#dock.drawing #dock-b .x{display:block}
+#panel{position:absolute;right:-6px;top:-8px;width:min(364px,calc(100vw - 12px));padding:8px 16px 14px;background:#16352f;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 36px #0006;visibility:hidden;opacity:0;transform:scale(.94);transform-origin:calc(100% - 30px) 32px;transition:opacity .18s,transform .18s,visibility .18s}
+#dock.open #panel{visibility:visible;opacity:1;transform:none}
+#wb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 44px 0 -8px}
+#wb button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:48px;padding:0;border-radius:12px;font-size:13px;line-height:1.2;color:var(--soft)}
+#wb button:hover{background:var(--line);color:var(--ink)}#wb button:disabled{opacity:.35;background:none;color:var(--soft);cursor:default}
+#w-go .stop,#w-go[data-on] .go{display:none}#w-go[data-on] .stop{display:block}#w-go[data-on]{color:var(--hot)}
+#kapy{margin:8px 0 2px;font-size:15px;color:var(--soft)}
+#panel .row{padding:4px 0 0}#panel .row input{height:34px}
+#panel .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px;line-height:1.25}#panel .chk input{width:20px;height:20px;margin:0;accent-color:var(--hot);flex:none}
 </style>
-<section id="walk" aria-label="Käpy and the path"><p id="kapy">Käpy is asleep</p><p>Draw a line on the picture and Käpy walks it slowly. The sound follows.</p><div id="wb"></div><div id="wm"></div>
-<label class="chk"><input type="checkbox" id="c-helper">Let Käpy make small changes of its own</label></section>
-<div id="ses" role="group" aria-label="Session length"><button data-m="free">Open<small>No timer</small></button><button data-m="focus">Focus<small>25 minutes</small></button><button data-m="calm">Breathe<small>5 minutes</small></button></div>
+<div id="dock"><button id="dock-b" aria-label="Path and presets" aria-expanded="false" aria-controls="panel"><svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c9 0 12-2.5 12-5.5S7 12 7 8.5 11 4 18 4"/><circle cx="20" cy="4" r="1.3"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="panel" role="group" aria-label="Path and presets"><div id="wb">
+<button id="w-draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></svg>Draw</button>
+<button id="w-any"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>Surprise</button>
+<button id="w-go"><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg><span>Walk</span></button>
+<button id="w-del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Remove</button></div>
+<p id="kapy">Käpy is asleep</p><div id="wm"></div>
+<label class="chk"><input type="checkbox" id="c-helper">Let Käpy make small changes of its own</label>
 <style>
-#pre{padding:14px 0 6px}#pre h2{font-size:18px;font-weight:600;margin:0 0 10px}
-#chips{display:flex;flex-wrap:wrap;gap:8px}
-#chips button{display:flex;align-items:center;gap:9px;max-width:100%;border:1px solid #47695f;border-radius:22px;padding:6px 16px 6px 12px;text-align:start;line-height:1.2;overflow-wrap:anywhere}
+#pre{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}#pre h2{font-size:16px;font-weight:600;margin:0 0 8px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;max-height:208px;overflow-y:auto;margin:-6px;padding:6px}
+#chips button{display:flex;align-items:center;gap:9px;max-width:100%;border:1px solid #47695f;border-radius:22px;min-height:40px;font-size:15px;padding:4px 14px 4px 10px;text-align:start;line-height:1.2;overflow-wrap:anywhere}
 #chips i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--c)}
 #chips button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#0d2622;font-weight:600}#chips button[aria-pressed=true] i{background:#0d2622}
 #chips #new{border-style:dashed;padding-left:16px}
-#acts{display:flex;flex-wrap:wrap;gap:4px 20px}#acts button{padding:0;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}#acts button:first-child{color:var(--ink)}
-#form{background:#16352f;border-radius:16px;padding:16px;margin-top:12px}#form[hidden]{display:none}
+#acts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px;font-size:15px}#acts button{padding:0;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}#acts button:first-child{color:var(--ink)}
+#form{background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}#form[hidden]{display:none}
 #form label[for=p-name]{display:block;font-weight:500;margin-bottom:6px}
 #p-name{width:100%;height:48px;border-radius:10px;border:1px solid #47695f;background:var(--bg);color:var(--ink);font:inherit;padding:0 14px}
 #sw{border:0;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}#sw legend{font-weight:500;padding:0;margin-bottom:6px}
 #sw label{position:relative;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}#sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-#sw span{width:32px;height:32px;border-radius:50%;background:var(--c)}#sw input:checked+span{box-shadow:0 0 0 3px #16352f,0 0 0 6px var(--ink)}#sw input:focus-visible+span{outline:3px solid var(--ink);outline-offset:8px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}.btns button{border:1px solid #47695f;border-radius:12px;padding:0 18px}#p-save{background:var(--ink);color:#0d2622;font-weight:600;border-color:var(--ink)}#p-del{margin-inline-start:auto}
+#sw span{width:32px;height:32px;border-radius:50%;background:var(--c)}#sw input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}#sw input:focus-visible+span{outline:3px solid var(--ink);outline-offset:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns button{border:1px solid #47695f;border-radius:12px;padding:0 14px}#p-save{background:var(--ink);color:#0d2622;font-weight:600;border-color:var(--ink)}#p-del{margin-inline-start:auto}
 </style>
 <section id="pre" aria-labelledby="pre-h"><h2 id="pre-h">Presets</h2><div id="chips"></div><div id="acts"></div>
 <form id="form" hidden><label for="p-name">Preset name</label><input id="p-name" maxlength="24" autocomplete="off" required>
 <fieldset id="sw"><legend>Colour</legend></fieldset><div class="btns"><button id="p-save">Save</button><button type="button" id="p-cancel">Cancel</button><button type="button" id="p-del">Delete</button></div></form></section>
+</div></div>
+<div id="ses" role="group" aria-label="Session length"><button data-m="free">Open<small>No timer</small></button><button data-m="focus">Focus<small>25 minutes</small></button><button data-m="calm">Breathe<small>5 minutes</small></button></div>
 <div id="vol-box"></div><div id="groups"></div>
 <details><summary>What the research supports</summary>
 <p>Steady noise gave people with ADHD or strong symptoms a small lift on lab attention tasks, and made others slightly worse (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11283987/">Nigg 2024</a>). Flutter at 16 times a second is promising but early, and its lead author works for a company that sells such music (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11499863">Woods 2024</a>).</p>
 <p>Slow breathing raises heart rate variability (<a href="https://link.springer.com/article/10.1007/s12671-023-02294-2">2024 review</a>). The breathing does that, not the sound. This app itself has not been tested. Keep the volume low.</p></details>
 <div class="acts"><button id="again">Start a new run</button><button id="reset">Reset sliders</button></div>
-</div>
+</div></div>
 
 <script>
 // ---------- sound engine: plain Web Audio, no libraries ----------
@@ -277,13 +297,14 @@ const cur=()=>presets.find(x=>x.id===act),keepP=()=>{try{localStorage.setItem(PK
 const snapP=()=>{const{vol,...p}=P;return p},wk=()=>walk.path&&walk.on?{path:walk.path,mins:walk.mins}:null,same=(a,b)=>JSON.stringify(a||null)===JSON.stringify(b||null),edited=()=>{const c=cur();return!!c&&(!same(c.walk,wk())||Object.keys(DEF).some(k=>k!=='vol'&&!(c.walk&&(k==='state'||k==='forest'))&&Math.abs((c.p[k]??DEF[k])-P[k])>1e-6))};
 let wasEd=null;const mark=()=>{const e=edited();if(e!==wasEd){wasEd=e;drawP()}};
 function drawP(){const c=cur(),e=edited();wasEd=e;document.documentElement.style.setProperty('--hot',c?c.color:'#ffb35c');dirty=true;
-  $('#chips').replaceChildren(...presets.map(x=>{const b=document.createElement('button'),i=document.createElement('i');b.style.setProperty('--c',x.color);b.setAttribute('aria-pressed',x.id===act);b.append(i,x.name+(x.id===act&&e?' (changed)':''));b.onclick=()=>useP(x.id);return b}),Object.assign(document.createElement('button'),{id:'new',textContent:'+ Save current',onclick:()=>openF(null)}));
+  const had=[...$('#chips').children].indexOf(document.activeElement);   // the chips are rebuilt, so keep the keyboard position
+  $('#chips').replaceChildren(...presets.map(x=>{const b=document.createElement('button'),i=document.createElement('i');b.style.setProperty('--c',x.color);b.setAttribute('aria-pressed',x.id===act);b.append(i,x.name+(x.id===act&&e?' (changed)':''));b.onclick=()=>useP(x.id);return b}),Object.assign(document.createElement('button'),{id:'new',textContent:'+ Save current',onclick:()=>openF(null)}));if(had>=0)$('#chips').children[had]?.focus();
   const A=(t,f)=>Object.assign(document.createElement('button'),{textContent:t,onclick:f});
   $('#acts').replaceChildren(...(c?[...(e?[A('Save changes to '+c.name,()=>{c.p=snapP();c.walk=wk();keepP();drawP()}),A('Undo changes',()=>useP(c.id))]:[]),A('Rename or recolour',()=>openF(c))]:[]))}
 function useP(id){const c=presets.find(x=>x.id===id);if(!c)return;act=id;for(const k in DEF)if(k!=='vol'){const e=$('#c-'+k),v=c.p[k];P[k]=Number.isFinite(v)?Math.min(+e.max,Math.max(+e.min,v)):DEF[k];E[k]=P[k];paint(k)}walk.path=c.walk?c.walk.path:walk.path;walk.on=!!c.walk;if(c.walk){walk.mins=c.walk.mins;near()}keepW();paintW();save();keepP();eng?.apply(ctx.currentTime,.5);closeF();drawP();ui()}
 function openF(c){if(!c&&!editing&&!$('#form').hidden)return $('#p-name').focus();editing=c;$('#p-name').value=c?c.name:'';$('#p-del').hidden=!c;$('#p-del').textContent='Delete';const used=presets.map(x=>x.color),pick=c?c.color:(COLORS.find(x=>!used.includes(x[1]))||COLORS[0])[1];
   document.querySelectorAll('#sw input').forEach(e=>e.checked=e.value===pick);$('#form').hidden=false;$('#p-name').focus()}
-function closeF(){$('#form').hidden=true;editing=null}
+function closeF(){$('#form').hidden=true;editing=null;leaveDock()}
 
 let ctx,eng,out,keep,seed=Date.now()%1e6|0,on=false,mode='free',left=0,last=0,dirty=true,ending=false;const notes=[];
 const level=(v=on?1:0,tc=.12)=>out&&out.gain.setTargetAtTime(v*P.vol*P.vol*1.9,ctx.currentTime,tc);
@@ -332,10 +353,25 @@ const wander=()=>{const a=1+(Math.random()*2|0),b=a+1,f=Math.random()*6.3,g2=Mat
 let ink=null;
 function setPath(p){walk.path=p;walk.on=!!p;dirn=1;if(p)near();keepW();paintW();mark();dirty=true;words()}
 function stopWalk(){if(!walk.on)return;walk.on=false;for(const k of['state','forest']){P[k]=Math.round(E[k]*100)/100;E[k]=P[k];paint(k)}save();keepW();paintW();mark()}
-function drawMode(v){ink=v?[]:null;pad.classList.toggle('draw',v);$('#hint').textContent=v?'Draw a line with your finger':'';if(v)scrollTo({top:0,behavior:'smooth'});paintW()}
+function drawMode(v){ink=v?[]:null;held=false;pad.classList.toggle('draw',v);dock.classList.toggle('drawing',v);dockB.setAttribute('aria-label',v?'Cancel drawing':'Path and presets');$('#hint').textContent=v?'Draw a line here for Käpy to walk':'';if(v){openDock(false);scrollTo({top:0,behavior:'smooth'})}paintW()}
 function paintW(){const e=$('#c-mins');e.value=walk.mins;e.style.setProperty('--v',(walk.mins-2)/38*100+'%');$('#c-mins-o').textContent=walk.mins+' min';$('#c-helper').checked=walk.helper;$('#wm').hidden=!walk.path;
-  const B=(t,f)=>Object.assign(document.createElement('button'),{textContent:t,onclick:f});
-  $('#wb').replaceChildren(...(ink?[B('Cancel drawing',()=>drawMode(false))]:[B(walk.path?'Draw a new path':'Draw a path',()=>drawMode(true)),B('Surprise me',()=>setPath(wander())),...(walk.path?[walk.on?B('Stop walking',stopWalk):B('Walk the path',()=>{walk.on=true;near();keepW();paintW();mark()}),B('Remove path',()=>{stopWalk();setPath(null)})]:[])]));need()}
+  $('#w-go').disabled=$('#w-del').disabled=!walk.path;$('#w-go').toggleAttribute('data-on',walk.on);$('#w-go span').textContent=walk.on?'Stop':'Walk';dock.classList.toggle('walking',walk.on);need()}
+
+// ---------- the dock: a mouse opens it by hovering, a click or tap keeps it open ----------
+const dock=$('#dock'),dockB=$('#dock-b');let pinned=false,dockT=0;
+function openDock(v,pin=false){clearTimeout(dockT);pinned=v&&pin;dock.classList.toggle('open',v);dockB.setAttribute('aria-expanded',v);need()}
+// the short wait forgives a pointer that slips off the edge. An open form or a held slider also keeps the dock open
+function leaveDock(){clearTimeout(dockT);dockT=setTimeout(()=>{if(!pinned&&$('#form').hidden&&!dock.matches(':hover'))openDock(false)},450)}
+dock.onpointerenter=e=>{clearTimeout(dockT);if(e.pointerType==='mouse'&&!e.buttons&&!ink&&!dock.classList.contains('open'))dockT=setTimeout(()=>openDock(true),120)};
+dock.onpointerleave=e=>{if(e.pointerType!=='mouse')return;if(e.buttons)addEventListener('pointerup',leaveDock,{once:true});else leaveDock()};
+dock.addEventListener('focusout',e=>{if(e.relatedTarget&&!dock.contains(e.relatedTarget)){closeF();openDock(false)}});
+dockB.onclick=()=>ink?drawMode(false):openDock(!pinned,true);
+addEventListener('pointerdown',e=>{if(dock.classList.contains('open')&&!dock.contains(e.target)){closeF();openDock(false)}},true);
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ink)drawMode(false);else if(!$('#form').hidden){closeF();dockB.focus()}else if(dock.classList.contains('open')){if(dock.contains(document.activeElement))dockB.focus();openDock(false)}});
+$('#w-draw').onclick=()=>drawMode(true);
+$('#w-any').onclick=()=>setPath(wander());
+$('#w-go').onclick=()=>{if(walk.on)return stopWalk();walk.on=true;near();keepW();paintW();mark()};
+$('#w-del').onclick=()=>{stopWalk();setPath(null);$('#w-draw').focus()};
 
 const mood=()=>E.state<.35?'Calm':E.state>.65?'Focus':'Neutral',blend=()=>E.forest<.2?'mostly synths':E.forest>.8?'mostly forest':'synths and forest';
 let said='';
@@ -390,10 +426,17 @@ function kapy(g,x,y,z,m,t,sun){const S=Math.sin,L=(w,c,...p)=>{g.lineWidth=w;g.s
   if(!still.matches){g.fillStyle=g.strokeStyle='#fffdf0';if(m==='nap'){g.font='600 9px "Familjen Grotesk",sans-serif';for(let i=0;i<3;i++){const q=(t*.28+i/3)%1;g.globalAlpha=1-q;g.fillText('z',11+q*12+S(q*6)*2,-40-q*20)}}
     if(m==='hum'||m==='kantele')for(let i=0;i<2;i++){const q=(t*.35+i/2)%1,a=(i?-1:1)*(15+q*8),b=-38-q*18;g.globalAlpha=1-q;g.beginPath();g.ellipse(a,b,2.4,1.8,-.4,0,7);g.fill();g.lineWidth=1.1;g.beginPath();g.moveTo(a+2.1,b);g.lineTo(a+2.1,b-8);g.stroke()}}
   g.restore()}
-function line(g,p,loop,col){g.beginPath();p.forEach((q,i)=>{const[x,y]=xy(q[0],q[1]);if(i===0)return g.moveTo(x,y);const[u,v]=xy(...p[i-1]);g.quadraticCurveTo(u,v,(u+x)/2,(v+y)/2)});if(loop){const[x,y]=xy(...p[0]);g.lineTo(x,y)}g.strokeStyle='#0c262266';g.lineWidth=6;g.setLineDash([]);g.lineCap='round';g.stroke();g.strokeStyle=col;g.lineWidth=3;g.setLineDash([1,9]);g.stroke();g.setLineDash([])}
-function trail(){pathDirty=false;const g=layer(cT);if(ink?.length>1)line(g,ink,false,'#fffdf0');else if(walk.path&&!ink){g.globalAlpha=walk.on?1:.45;line(g,walk.path.pts,walk.path.loop,'#fffdf0');g.globalAlpha=1}}
+// the path is a breath of air: wide soft strokes, almost clear. It gets a little stronger while the dock is open
+function line(g,p,loop,strokes){g.beginPath();p.forEach((q,i)=>{const[x,y]=xy(q[0],q[1]);if(i===0)return g.moveTo(x,y);const[u,v]=xy(...p[i-1]);g.quadraticCurveTo(u,v,(u+x)/2,(v+y)/2)});if(loop){const[x,y]=xy(...p[0]);g.lineTo(x,y)}
+  g.lineCap=g.lineJoin='round';for(const[w,a]of strokes){g.lineWidth=w;g.strokeStyle=`rgba(255,253,240,${a})`;g.stroke()}}
+function trail(){pathDirty=false;const g=layer(cT);if(ink?.length>1)line(g,ink,false,[[12,.12],[3,.6]]);
+  else if(walk.path&&!ink){const k=dock.classList.contains('open')?2.2:walk.on?1:.6;line(g,walk.path.pts,walk.path.loop,[[16,.025*k],[9,.035*k],[3,.05*k]])}}
+// three slow wisps drift along the path, behind the near trees
+function breeze(g,T){g.strokeStyle='#fffdf0';g.lineWidth=2;const N=16,p=(k,j)=>{const u=(T*.012+k/3)%1+j/N*.09,[x,y]=xy(...at(u));return[x,y+Math.sin(T*.6+j*.45+k*2)*4]};
+  for(let k=0;k<3;k++){const h=(T*.012+k/3)%1,ends=walk.path.loop?1:Math.sin(Math.PI*h);let a=p(k,0);for(let j=1;j<=N;j++){const b=p(k,j);g.globalAlpha=.2*ends*Math.sin(Math.PI*(j-.5)/N);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();a=b}}g.globalAlpha=1}
 function draw(){if(!W)return;if(dirty){scene();dirty=false}if(pathDirty)trail();const T=performance.now()/1000;gM.clearRect(0,0,W,H);
   const [x,y]=spot(),calm=mix(E).calm,ph=on?eng.breath():0,lift=on&&calm>0?(ph<4?ph/4:1-(ph-4)/6):0,e=lift*lift*(3-2*lift),r=Math.min(W,H)*.08*(1+(still.matches?0:e*.8*calm)),sun=cur()?cur().color:blendC('#ff7d5c','#ffd84d',E.state);let g=gM;
+  if(on&&walk.on&&walk.path&&!ink&&!still.matches)breeze(g,T);
   g.fillStyle=sun;g.globalAlpha=.22;g.beginPath();g.arc(x,y,r*1.7,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,7);g.fill();
   const now=ctx?ctx.currentTime:0;for(let i=notes.length-1;i>=0;i--)if(now-notes[i].t>3.4)notes.splice(i,1);
   if(!still.matches)for(const n of notes){const q=(now-n.t)/3.2;if(q<0||q>1)continue;const nx=W*(.5+n.p*.55),bird=n.k==='song'||n.k==='trill'||n.k==='call',ny=H*(.68-(n.m-48)/64*.56);g.globalAlpha=(1-q)*.9;

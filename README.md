@@ -2,7 +2,7 @@
 
 A self-playing ambient synth that blends into a forest. Drag the sun: left is calm, right is focus, up is synths, down is forest. It has a 25 minute focus timer and a 5 minute breathing guide.
 
-Draw a path on the picture and Käpy, a pine cone on stick legs, walks it slowly while the sound follows. Käpy also makes small changes of its own, which you can switch off. The melody slides between bamboo wind chimes and a Finnish kantele. Settings can be saved as presets with their own accent colour; they are stored in the browser of each device.
+Draw a path on the picture and Käpy, a pine cone on stick legs, walks it slowly while the sound follows. Käpy also makes small changes of its own, which you can switch off. The melody slides between bamboo wind chimes and a Finnish kantele. The path tools and the presets are behind the small path icon on the right edge: hover over it, or tap it. Settings can be saved as presets with their own accent colour; they are stored in the browser of each device.
 
 Everything is generated live with the Web Audio API. There are no recordings, no libraries and no build step. It installs as an app and works offline after the first visit.
 
