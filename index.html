@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Forest synth</title>
+<meta name="description" content="A self-playing ambient synth that blends into a forest, with a focus timer and a breathing guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d2622">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Familjen Grotesk";src:url(font.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--bg:#0d2622;--ink:#e8f1e7;--soft:#a9c3b8;--line:#2a4a43;--hot:#ffb35c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.wrap{max-width:720px;margin:auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#pad{position:relative;height:56%;min-height:300px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:#86a3b0}
+#pad:active{cursor:grabbing}
+#pad canvas{position:absolute;inset:0;width:100%;height:100%}
+#pad h1{position:absolute;left:20px;top:14px;margin:0;font-size:20px;font-weight:600;line-height:1.2;color:#0c2622}
+#pad span{position:absolute;font-weight:500;pointer-events:none}
+.n{top:15px;right:20px;color:#0c2622}.s{bottom:12px;left:50%;transform:translateX(-50%);color:#e8f1e7}
+.w{left:20px;bottom:12px;color:#e8f1e7}.e{right:20px;bottom:12px;color:#e8f1e7}
+#breath{left:0;right:0;top:46px;text-align:center;font-size:24px;color:#0c2622;opacity:0;transition:opacity .6s}
+</style>
+<div id="pad"><canvas id="cv" aria-hidden="true"></canvas><h1>Forest synth</h1>
+<span class="n">Synths ↑</span><span class="s">↓ Forest</span><span class="w">← Calm</span><span class="e">Focus →</span><span id="breath" aria-hidden="true"></span></div>
+
+<style>
+#main{display:grid;grid-template-columns:84px minmax(0,1fr);gap:18px;align-items:center;padding-top:20px}
+#play{width:84px;height:84px;border-radius:50%;background:var(--hot);color:#0d2622;display:grid;place-items:center}
+#play svg{width:34px;height:34px;fill:currentColor}
+#say{margin:0;font-size:22px;font-weight:600;line-height:1.2}
+#sub{margin:4px 0 0;color:var(--soft)}
+#ses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:20px 0 6px;background:#16352f;border-radius:14px;padding:4px}
+#ses button{border-radius:11px;line-height:1.2;padding:8px 4px}
+#ses small{display:block;font-size:14px;font-weight:400}
+#ses button[aria-pressed=true]{background:var(--ink);color:#0d2622;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:8px 0}
+.row label{font-weight:500}.row output{color:var(--soft);font-variant-numeric:tabular-nums}
+.row input{grid-column:1/-1;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.row small{grid-column:1/-1;color:var(--soft);font-size:14px;margin-top:-4px}
+input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--hot) var(--v,50%),var(--line) var(--v,50%))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--ink);border:0}
+input::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}input::-moz-range-progress{height:6px;border-radius:3px;background:var(--hot)}
+input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--ink)}
+details{border-top:1px solid var(--line)}summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:600}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:26px;font-weight:400;color:var(--soft)}details[open]>summary::after{content:"–"}
+details p{margin:0 0 14px;color:var(--soft);max-width:62ch}details a{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;padding:18px 0 40px;border-top:1px solid var(--line)}
+.acts button{border:1px solid #47695f;border-radius:12px;padding:0 18px}
+</style>
+<div class="wrap">
+<div id="main"><button id="play" aria-label="Play"></button><div><p id="say" role="status">Ready to play</p><p id="sub">Drag the sun to change the mix</p></div></div>
+<div id="ses" role="group" aria-label="Session length"><button data-m="free">Open<small>No timer</small></button><button data-m="focus">Focus<small>25 minutes</small></button><button data-m="calm">Breathe<small>5 minutes</small></button></div>
+<div id="vol-box"></div><div id="groups"></div>
+<details><summary>What the research supports</summary>
+<p>Steady noise gave people with ADHD or strong symptoms a small lift on lab attention tasks, and made others slightly worse (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11283987/">Nigg 2024</a>). Flutter at 16 times a second is promising but early, and its lead author works for a company that sells such music (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11499863">Woods 2024</a>).</p>
+<p>Slow breathing raises heart rate variability (<a href="https://link.springer.com/article/10.1007/s12671-023-02294-2">2024 review</a>). The breathing does that, not the sound. This app itself has not been tested. Keep the volume low.</p></details>
+<div class="acts"><button id="again">Start a new run</button><button id="reset">Reset sliders</button></div>
+</div>
+
+<script>
+// ---------- sound engine: plain Web Audio, no libraries ----------
+const DEF={state:.5,forest:.5,vol:.7,cross:.6,bright:1400,sparse:.45,wander:9,metal:1.2,echo:.5,regen:.6,space:.6,push:.6,
+  drone:.5,melody:.5,answer:.5,bells:.5,pulse:.5,wind:.5,leaves:.5,stream:.5,bubbles:.5,song:.5,call:.5,trill:.5,crickets:.5,birds:.5,
+  flutter:.7,noise:.5,breath:.5,sub:0};
+// loudness of each voice when its slider sits in the middle
+const REF={drone:.14,melody:.2,answer:.1,bells:.1,pulse:.3,wind:.5,leaves:.13,stream:.5,bubbles:.09,song:.18,call:.11,trill:.055,crickets:.012,noise:.1,breath:.3,sub:.15};
+const mix=P=>({calm:Math.max(0,1-2*P.state),focus:Math.max(0,2*P.state-1),nature:Math.min(1,1.6*P.forest),music:Math.min(1,1.6*(1-P.forest))});
+
+function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
+  const hash=(k,i)=>{let h=Math.imul(i^0x9e3779b9,0x85ebca6b)^Math.imul(k*7919+seed*104729,0xc2b2ae35);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return((h^h>>>15)>>>0)/4294967296};
+  const drift=(k,x)=>{const i=Math.floor(x),f=x-i,s=f*f*(3-2*f);return hash(k,i)*(1-s)+hash(k,i+1)*s};
+  const lerp=(x,a,b)=>a+x*(b-a),hz=m=>440*2**((m-69)/12);
+  const G=(v,...to)=>{const g=ctx.createGain();g.gain.value=v;to.forEach(n=>g.connect(n));return g};
+  const F=(type,f,q,to)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;n.connect(to);return n};
+  const Pan=(p,to)=>{const n=ctx.createStereoPanner();n.pan.value=p;n.connect(to);return n};
+
+  // output, flutter stage (16 Hz loudness wobble), reverb, echo
+  const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=12;lim.attack.value=.004;lim.release.value=.25;lim.connect(dest);
+  const fl=G(1,lim),flDepth=G(0,fl.gain),flOsc=ctx.createOscillator();flOsc.frequency.value=16;flOsc.connect(flDepth);flOsc.start();
+  const rev=ctx.createConvolver();{const n=ctx.sampleRate*3,b=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){const x=i/n;l+=(Math.random()*2-1-l)*lerp(x,.5,.08);d[i]=l*(1-x)**3*Math.min(1,i/900)}}rev.buffer=b}
+  rev.connect(G(.9,fl));
+  const synth=G(1,fl),synthRev=G(.5,rev);synth.connect(synthRev);
+  const land=G(1,fl),life=G(1,lim),lifeRev=G(.5,rev);
+  const dl=ctx.createDelay(2),fb=G(.5,dl),dlIn=G(.5,dl);dl.delayTime.value=.75;const dlTone=F('lowpass',2600,.3,fb);dl.connect(dlTone);dlTone.connect(synth);
+  const bus={};const mk=(k,...to)=>bus[k]=G(0,...to);
+  mk('drone',synth);mk('pulse',synth);for(const k of['melody','answer','bells'])mk(k,synth,dlIn);
+  for(const k of['wind','leaves','stream'])mk(k,land);for(const k of['bubbles','crickets'])mk(k,life);for(const k of['song','call','trill'])mk(k,life,lifeRev);
+  for(const k of['noise','breath','sub'])mk(k,lim);
+
+  // noise loops, ends cross-faded so the loop has no seam
+  const noise=(sec,kind)=>{const r=ctx.sampleRate,n=r*sec|0,x=r/2|0,b=ctx.createBuffer(2,n,r);
+    for(let c=0;c<2;c++){const s=new Float32Array(n+x);let p=[0,0,0,0,0,0],z=0,sum=0;
+      for(let i=0;i<n+x;i++){const w=Math.random()*2-1;let v=w;
+        if(kind==='pink'){p[0]=.99886*p[0]+w*.0555179;p[1]=.99332*p[1]+w*.0750759;p[2]=.969*p[2]+w*.153852;p[3]=.8665*p[3]+w*.3104856;p[4]=.55*p[4]+w*.5329522;p[5]=-.7616*p[5]-w*.016898;v=p[0]+p[1]+p[2]+p[3]+p[4]+p[5]+w*.5362}
+        if(kind==='brown'){z=z*.996+w*.1;v=z}s[i]=v}
+      const d=b.getChannelData(c);for(let i=0;i<n;i++){const f=i<x?i/x:1;d[i]=s[i]*Math.sqrt(f)+(i<x?s[n+i]*Math.sqrt(1-f):0);sum+=d[i]*d[i]}
+      const k=.2/Math.sqrt(sum/n);for(let i=0;i<n;i++)d[i]*=k}
+    return b};
+  const pink=noise(17,'pink'),brown=noise(11,'brown'),white=noise(7,'white');
+  const loop=(b,to,off=0)=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.connect(to);s.start(0,off);return s};
+  const windV=G(.5,bus.wind),windF=F('bandpass',500,.8,windV);loop(pink,windF);
+  const leafV=G(0,bus.leaves);loop(white,F('highpass',3500,.5,F('lowpass',9000,.5,leafV)));
+  loop(brown,F('bandpass',500,.7,bus.stream));loop(pink,bus.noise,5);
+  const brV=G(0,bus.breath),subV=G(0,bus.sub);loop(pink,F('highpass',120,.5,F('lowpass',700,.5,brV)),9);
+  const so=ctx.createOscillator();so.frequency.value=40;so.connect(subV);so.start();
+  const crV=G(.3,bus.crickets);[[4430,-.7],[4510,.8]].forEach(([f,p],i)=>{const o=ctx.createOscillator(),am=G(.5,Pan(p,crV)),l=ctx.createOscillator();o.frequency.value=f;l.frequency.value=17+i*.7;l.connect(G(.5,am.gain));o.connect(am);o.start();l.start()});
+  const duck=G(1,bus.drone);
+
+  // one played note
+  function note(k,t,m,o){const f=hz(m),end=t+o.len+.05,g=ctx.createGain(),osc=ctx.createOscillator();osc.type=o.type||'sine';osc.frequency.value=f;
+    const v=o.v??1,at=o.at??.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);
+    if(o.hold)g.gain.setValueAtTime(v,t+at+o.hold);g.gain.setTargetAtTime(0,t+at+(o.hold||0),(o.len-at-(o.hold||0))/5);
+    let to=Pan(o.pan||0,o.to||bus[k]);if(o.cut)to=F('lowpass',o.cut,o.q??.7,to);g.connect(to);osc.connect(g);
+    if(o.fm>.02){const mo=ctx.createOscillator(),mg=ctx.createGain();mo.frequency.value=f*o.fmh;mg.gain.setValueAtTime(o.fm*f*o.fmh,t);if(o.fmd)mg.gain.setTargetAtTime(0,t,o.fmd);mo.connect(mg);mg.connect(osc.frequency);mo.start(t);mo.stop(end)}
+    if(o.bend){osc.frequency.setValueAtTime(hz(m+o.bend[0]),t);osc.frequency.exponentialRampToValueAtTime(hz(m+o.bend[1]),t+o.bend[2])}
+    if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=o.vib[0];lg.gain.value=o.vib[1]*100;l.connect(lg);lg.connect(osc.detune);l.start(t);l.stop(end)}
+    osc.start(t);osc.stop(end)}
+
+  const WHITE=[0,2,4,5,7,9,11],ROOT=[1,1,5,3];                      // all white keys: D dorian, D dorian, A minor, F lydian
+  const deg=(r,n)=>{const x=r+n,o=Math.floor(x/7);return 48+WHITE[x-o*7]+12*o};
+  const euc=(k,n,i)=>((i%n+n)%n)*k%n<k;
+  let i=0,t0=null;
+  // every quarter second: move the cables, then decide which voices speak
+  function step(i){const t=t0+i*.25,cy=i/16,bar=Math.floor(cy),M=mix(P),steady=1-.75*M.focus,x=P.cross;
+    const a=drift(1,cy/3),b=(drift(2,cy/5)+a*x)/(1+x),c=((Math.sin(cy/23*2*Math.PI)+1)/2+b*x)/(1+x);
+    const root=ROOT[Math.floor(bar/8)%4],br=P.bright*(1-.4*M.calm),birds=P.birds*steady,R=k=>hash(k,i);
+    if(i%2===0){windF.frequency.setTargetAtTime(lerp(a,250,1100),t,.6);windV.gain.setTargetAtTime(lerp(a,.3,1),t,.6);leafV.gain.setTargetAtTime(a*a,t,.5);crV.gain.setTargetAtTime(c,t,1)}
+    if(i%40===0)for(const p of[brV.gain,subV.gain]){p.setValueAtTime(0,t);p.linearRampToValueAtTime(1,t+4);p.linearRampToValueAtTime(.25,t+7);p.linearRampToValueAtTime(0,t+9.95)}
+    if(M.music>0){
+      if(i%32===0){const [p,q]=[[0,4],[0,6],[-3,4],[0,2]][Math.floor(bar/2)%4];for(const n of[p,q])for(const d of[-.09,0,.1])note('drone',t,deg(root,n)-12+d,{type:'sawtooth',at:3,hold:5,len:14,cut:br*lerp(c,.12,.6),q:2,pan:d*6,v:.33,to:duck})}
+      if(i%2===0&&R(3)>P.sparse){const n=Math.floor(a*P.wander),m=deg(root,n)+12;note('melody',t,m,{type:'triangle',fm:b*P.metal,fmh:2,at:.01,len:lerp(b,.3,1.6),cut:br*lerp(b,.5,2.2),pan:lerp(c,-.6,.6)});onNote('melody',t,m,lerp(c,-.6,.6))}
+      if(i%6===3){const j=Math.floor((i-3)/6)*2,ca=drift(1,j/16/3);if(hash(3,j)>P.sparse){const m=deg(root,Math.floor(ca*P.wander));note('answer',t,m,{type:'sawtooth',at:lerp(a,.05,.8),hold:.4,len:3.2,cut:br*lerp(a,.25,1),q:4,pan:lerp(c,.6,-.6),vib:[4,.08]});onNote('answer',t,m,lerp(c,.6,-.6))}}
+      if(euc([3,5,2,7][bar%4],16,i+[0,3,5][bar%3])&&R(4)>P.sparse){const m=deg(root,Math.floor(b*12))+24,pan=R(5)*1.6-.8;note('bells',t,m,{fm:c*P.metal*2,fmh:3.5,fmd:.12,len:2.2,v:lerp(c,.3,1)*steady,pan});onNote('bells',t,m,pan)}
+      if(i%2===0&&euc([1,3,2][bar%3],8,i/2)&&R(6)>P.sparse){note('pulse',t,deg(root,0)-12,{at:.02,len:1});duck.gain.setTargetAtTime(1-P.push,t,.03);duck.gain.setTargetAtTime(1,t+.15,.35)}}
+    if(M.nature>0){
+      for(let k=0;k<2;k++)if(hash(10+k,i)<.75){const r=hash(12+k,i);note('bubbles',t+k*.125+r*.05,64+r*24,{len:.1+hash(14+k,i)*.12,at:.01,bend:[0,3+hash(16+k,i)*7,.07],v:.2+.8*hash(18+k,i),pan:-.8+hash(20+k,i)*.7})}
+      const beat=Math.floor(i/4),sl=bar%5,q=beat%4;
+      const cnt=sl===0&&q===1?7:sl===2&&q===2?5:sl===2&&q===3?3:0;
+      if(cnt&&i%4===0)for(let k=0;k<cnt;k++)if(hash(30+k,i)<birds*1.4){const n=Math.floor(drift(1,(cy+k/cnt/4)/3)*9),m=deg(root,n)+36,s=t+k/cnt;note('song',s,m,{at:.01,len:.16,bend:[(hash(40+k,i)-.5)*14,0,.07],pan:.6});onNote('song',s,m,.6)}
+      const cs=bar%7;if(i%4===0&&birds>.02&&((cs===1&&(q===1||q===2))||(cs===4&&q<2))){const first=cs===1?q===1:q===0,m=deg(root,first?4:2)+24;note('call',t,m,{at:.05,len:.9,pan:-.6,v:birds*2});onNote('call',t,m,-.6)}
+      const ts=bar%11;if(i%4===0&&birds>.02&&((ts===2&&q===2)||(ts===6&&q===1))){const m=deg(root,ts===2?2:5)+48;note('trill',t,m,{at:.15,hold:.5,len:1.1,vib:[19,1.2],pan:.3,v:birds*2});onNote('trill',t,m,.3)}}
+  }
+  return{apply(now=ctx.currentTime,tc=.08){const M=mix(P),s=(p,v)=>p.setTargetAtTime(v,now,tc);
+      for(const k in bus)s(bus[k].gain,REF[k]*2*P[k]*(k==='noise'?M.focus:k==='breath'||k==='sub'?M.calm:1));
+      s(synth.gain,M.music);s(land.gain,M.nature);s(life.gain,M.nature);s(lifeRev.gain,.6*M.nature);
+      const d=P.flutter*M.focus;s(fl.gain,1-d/2);s(flDepth.gain,d/2);s(dlIn.gain,P.echo);s(fb.gain,P.regen);s(synthRev.gain,P.space*1.4)},
+    run(until){if(t0===null)t0=ctx.currentTime+.1;while(t0+i*.25<until)step(i++)},
+    breath(){if(t0===null)return 0;return Math.max(0,ctx.currentTime-t0)%10}};
+}
+</script>
+
+<script>
+{ // ---------- app ----------
+const $=q=>document.querySelector(q),KEY='forest-synth-v1',P={...DEF};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in DEF)if(Number.isFinite(s[k]))P[k]=s[k]}catch{}
+const pct=v=>Math.round(v*100)+'%',L=(k,n)=>[k,n,0,1,.01];
+const VOL=['vol','Volume',0,1,.01];
+const GROUPS=[
+ ['Main mix',[['state','Calm to focus',0,1,.01,'Middle is neutral'],['forest','Synths to forest',0,1,.01]]],
+ ['Focus and calm',[['flutter','Focus flutter',0,.9,.01,'A fast shimmer, 16 times a second. Only on the focus side'],['noise','Steady noise',0,1,.01,'Only on the focus side'],['breath','Breath swell',0,1,.01,'Rises for 4 seconds, falls for 6. Only on the calm side'],['sub','40 Hz tone',0,1,.01,'For a subwoofer or bass shaker, not headphones. Only on the calm side']]],
+ ['Synth behaviour',[['cross','Cross-patching',0,1,.01,'How hard the slow voltages push each other'],['sparse','Sparseness',0,.95,.01],['wander','Melody range',2,16,1],['bright','Brightness',300,6000,10],['metal','Metal',0,6,.05],['echo','Echo',0,.9,.01],['regen','Echo repeats',0,.85,.01],['space','Reverb',0,1,.01],['push','Pulse pushes drone',0,1,.01]]],
+ ['Synth levels',[L('drone','Drone'),L('melody','Melody'),L('answer','Answer'),L('bells','Bells'),L('pulse','Pulse')]],
+ ['Forest levels',[['birds','Bird activity',0,1,.01],L('wind','Wind'),L('leaves','Leaves'),L('stream','Stream'),L('bubbles','Bubbles'),L('song','Songbird'),L('call','Distant call'),L('trill','Trill'),L('crickets','Crickets')]]];
+const show=(k,v)=>k==='wander'?v+' notes':k==='bright'?v+' Hz':k==='metal'?v.toFixed(1):pct(v);
+const row=([k,n,a,b,s,h])=>`<div class="row"><label for="c-${k}">${n}</label><output id="c-${k}-o" for="c-${k}"></output><input type="range" id="c-${k}" min="${a}" max="${b}" step="${s}">${h?`<small>${h}</small>`:''}</div>`;
+$('#vol-box').innerHTML=row(VOL);
+$('#groups').innerHTML=GROUPS.map(([n,r])=>`<details><summary>${n}</summary>${r.map(row).join('')}</details>`).join('');
+const paint=k=>{const e=$('#c-'+k);e.value=P[k];e.style.setProperty('--v',(P[k]-e.min)/(e.max-e.min)*100+'%');$('#c-'+k+'-o').textContent=show(k,P[k])};
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}},300)};
+const set=(k,v)=>{P[k]=v;paint(k);save();eng?.apply();if(k==='vol')level();if(k==='state'||k==='forest')dirty=true;words()};
+
+let ctx,eng,out,keep,seed=Date.now()%1e6|0,on=false,mode='free',left=0,last=0,dirty=true,ending=false;const notes=[];
+const level=(v=on?1:0,tc=.12)=>out&&out.gain.setTargetAtTime(v*P.vol*P.vol*1.6,ctx.currentTime,tc);
+// a silent looping clip tells Android that media is playing, which gives lock screen controls
+function silence(){const n=80000,b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
+  const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;return a}
+function build(){notes.length=0;out=ctx.createGain();out.gain.value=0;out.connect(ctx.destination);eng=makeEngine(ctx,out,P,seed,(k,t,m,p)=>{if(!document.hidden)notes.push({k,t,m,p})});eng.apply(ctx.currentTime,.01)}
+async function play(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});ctx.onstatechange=()=>{if(on&&ctx.state!=='running')halt()};keep=silence();build()}
+  keep.play().catch(()=>{});
+  try{await ctx.resume()}catch{}
+  if(ctx.state!=='running'){$('#say').textContent='The browser blocked sound. Tap play again.';return}
+  clearTimeout(play.off);if(mode!=='free'&&left<=0)mode='free';on=true;ending=false;last=Date.now();tick();level(1,.5);ui()}
+function halt(){on=false;keep?.pause();clearTimeout(play.off);if(ctx?.state==='running'){level(0,.12);play.off=setTimeout(()=>{if(!on)ctx.suspend()},700)}ui()}
+function pick(m){mode=m;ending=false;left=m==='focus'?1500:m==='calm'?300:0;if(m==='focus'&&P.state<.8)set('state',.9);if(m==='calm'&&P.state>.2)set('state',0);if(on)level(1,.5);ui()}
+function finish(){ending=true;level(0,2.5);const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=587.33;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12*P.vol,t+.02);g.gain.setTargetAtTime(0,t+.02,1.1);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+7);
+  setTimeout(()=>{if(!ending)return;ending=false;const m=mode;mode='free';left=0;halt();$('#say').textContent=m==='focus'?'Focus session done':'Breathing session done'},8000)}
+function tick(){if(!on||!ctx)return;eng.run(ctx.currentTime+(document.hidden?4:.5));const n=Date.now();if(mode!=='free'&&!ending){left-=(n-last)/1000;if(left<=0){left=0;finish()}words()}last=n}
+// a worker keeps time, because page timers slow down when the screen is off
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),125)'],{type:'text/javascript'})));w.onmessage=tick;w.onerror=()=>setInterval(tick,125)}catch{setInterval(tick,125)}
+document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden)frame()});
+
+const mood=()=>P.state<.35?'Calm':P.state>.65?'Focus':'Neutral',blend=()=>P.forest<.2?'mostly synths':P.forest>.8?'mostly forest':'synths and forest';
+let said='';
+function words(){const s=on?(mode==='free'?'Playing':`${Math.floor(Math.ceil(left)/60)}:${String(Math.ceil(left)%60).padStart(2,'0')} left`):(mode!=='free'&&left?'Paused':'Ready to play');
+  if(s!==said){said=s;$('#say').textContent=s;$('#say').setAttribute('role',mode==='free'?'status':'timer')}$('#sub').textContent=`${mood()}, ${blend()}`}
+function ui(){$('#play').innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 3.5v17l14-8.5z"/></svg>';$('#play').setAttribute('aria-label',on?'Pause':'Play');
+  document.querySelectorAll('#ses button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));said='';words();
+  if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Forest synth',artist:mode==='focus'?'Focus session':mode==='calm'?'Breathing session':'Self-playing'});navigator.mediaSession.playbackState=on?'playing':'paused'}catch{}}}
+if('mediaSession'in navigator)for(const[k,f]of[['play',play],['pause',halt],['stop',halt]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
+$('#play').onclick=()=>on?halt():play();
+$('#ses').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.m)};
+$('#again').onclick=()=>{seed=Math.random()*1e6|0;if(!ctx)return play();const old=out;old.gain.setTargetAtTime(0,ctx.currentTime,.3);setTimeout(()=>old.disconnect(),2000);build();play()};
+$('#reset').onclick=()=>{for(const k in DEF){P[k]=DEF[k];paint(k)}save();eng?.apply();level();dirty=true;words()};
+document.addEventListener('input',e=>{if(e.target.type==='range')set(e.target.id.slice(2),+e.target.value)});
+
+// ---------- scene ----------
+const pad=$('#pad'),cv=$('#cv'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');let W=0,H=0,back,front,shown=null;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),blendC=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`};
+const rnd=(k,i)=>{const s=Math.sin(k*127.1+i*311.7)*43758.5453;return s-Math.floor(s)};
+const DUSK=['#86a3b0','#f3b79b','#93a09d','#5d7a76','#2f534c','#0d2622'],DAY=['#7fc0c4','#eef5da','#a3cbb6','#5f9c86','#2b6655','#0d2622'];
+const layer=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.scale(cv.width/W,cv.height/H);return[c,x]};
+function trees(x,n,col,base,size,gap){x.fillStyle=col;x.beginPath();x.moveTo(0,H);const gy=u=>H*base+Math.sin(u/W*5+n*2)*H*.025+Math.sin(u/W*13+n)*H*.012;for(let u=0;u<=W+8;u+=8)x.lineTo(u,gy(u));x.lineTo(W,H);x.fill();
+  for(let i=-1;i*gap<W+gap;i++){const u=(i+rnd(n,i))*gap,h=H*size*(.6+.7*rnd(n+9,i)),w=h*.19,y=gy(u)+6;const k=6,th=h/k;x.beginPath();for(let j=0;j<k;j++){const top=y-h+h*.92*j/k-(j?th*.35:0),bot=y-h+h*.92*(j+1)/k,ww=w*((j+1)/k)**.9;x.moveTo(u,top);x.quadraticCurveTo(u+ww*.3,bot-th*.35,u+ww,bot);x.quadraticCurveTo(u,bot-th*.28,u-ww,bot);x.quadraticCurveTo(u-ww*.3,bot-th*.35,u,top)}x.rect(u-w*.09,y-h*.12,w*.18,h*.16);x.fill()}}
+function scene(){const s=P.state,C=DUSK.map((c,i)=>blendC(c,DAY[i],s));let x;[back,x]=layer();const k=x.createLinearGradient(0,0,0,H*.8);k.addColorStop(0,C[0]);k.addColorStop(1,C[1]);x.fillStyle=k;x.fillRect(0,0,W,H);trees(x,1,C[2],.6,.2,Math.max(20,H*.06));
+  [front,x]=layer();trees(x,2,C[3],.7,.27,Math.max(28,H*.095));trees(x,3,C[4],.82,.36,Math.max(44,H*.16));trees(x,4,C[5],.965,.42,Math.max(90,H*.34));dirty=false}
+function size(){W=pad.clientWidth;H=pad.clientHeight;const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;dirty=true;draw()}
+const spot=()=>[56+P.state*(W-112),64+P.forest*(H-130)];
+function draw(){if(!W)return;if(dirty)scene();const d=cv.width/W;g.setTransform(1,0,0,1,0,0);g.drawImage(back,0,0);g.setTransform(d,0,0,d,0,0);
+  const [x,y]=spot(),calm=mix(P).calm,ph=on?eng.breath():0,lift=on&&calm>0?(ph<4?ph/4:1-(ph-4)/6):0,e=lift*lift*(3-2*lift),r=Math.min(W,H)*.085*(1+(still.matches?0:e*1.1*calm)),col=blendC('#ff7d5c','#ffd84d',P.state);
+  g.fillStyle=col;g.globalAlpha=.22;g.beginPath();g.arc(x,y,r*1.7,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  const now=ctx?ctx.currentTime:0;while(notes.length&&now-notes[0].t>3.5)notes.shift();
+  if(!still.matches)for(const n of notes){const q=(now-n.t)/3.2;if(q<0||q>1)continue;const nx=W*(.5+n.p*.55),bird=n.k==='song'||n.k==='trill'||n.k==='call',ny=H*(.68-(n.m-48)/64*.56);g.globalAlpha=(1-q)*.9;
+    if(bird){g.strokeStyle='#0c2622';g.lineWidth=2;const u=nx+q*26,v=ny-q*14,z=6;g.beginPath();g.moveTo(u-z,v-3);g.quadraticCurveTo(u-2,v-4,u,v);g.quadraticCurveTo(u+2,v-4,u+z,v-3);g.stroke()}
+    else{g.fillStyle='#fffdf0';g.beginPath();g.arc(nx,ny,(n.k==='bells'?2.5:4)*(1-q*.4),0,7);g.fill();g.strokeStyle='#fffdf0';g.lineWidth=1.2;g.beginPath();g.arc(nx,ny,4+q*24,0,7);g.stroke()}}
+  g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);g.drawImage(front,0,0);g.setTransform(d,0,0,d,0,0);
+  g.strokeStyle='#fffdf0';g.lineWidth=2.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  const w=on&&calm>.05?(ph<4?'Breathe in':'Breathe out'):'';if(w!==shown){shown=w;const b=$('#breath');if(w)b.textContent=w;b.style.opacity=w?1:0}}
+let lastF=0,raf=0;function frame(t=0){cancelAnimationFrame(raf);if(document.hidden)return;raf=requestAnimationFrame(frame);if(t-lastF<31&&t)return;if(!on&&!dirty&&!held&&shown==='')return;lastF=t;draw()}
+let held=false;const move=e=>{const b=pad.getBoundingClientRect(),q=v=>Math.round(Math.min(1,Math.max(0,v))*100)/100;let s=q((e.clientX-b.left-56)/(W-112));if(Math.abs(s-.5)<.03)s=.5;set('state',s);set('forest',q((e.clientY-b.top-64)/(H-130)))};
+pad.onpointerdown=e=>{held=true;pad.setPointerCapture(e.pointerId);move(e)};pad.onpointermove=e=>held&&move(e);pad.onpointerup=pad.onpointercancel=()=>{held=false;dirty=true};
+for(const k in DEF)paint(k);
+const ro=new ResizeObserver(size);ro.observe(pad);ui();frame();
+// works offline after the first visit
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
