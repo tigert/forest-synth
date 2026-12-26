@@ -1,6 +1,6 @@
 // Serves the saved copy at once, then refreshes it in the background.
 // An update to the site therefore shows on the second visit after it.
-const CACHE = 'forest-synth-v1';
+const CACHE = 'forest-synth-v3';
 const FILES = ['./', 'manifest.webmanifest', 'font.woff2', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
