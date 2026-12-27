@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .w{left:20px;bottom:12px;color:#e8f1e7}.e{right:20px;bottom:12px;color:#e8f1e7}
 #pad #tile{inset:auto;left:0;top:0;width:150px;height:220px;will-change:transform}
 #pad.draw{cursor:crosshair}#pad.draw h1,#pad.draw span:not(#hint){opacity:.25}#hint{left:20px;right:20px;top:50px;text-align:center;font-size:20px;color:#0c2622}
+#pad.night h1,#pad.night .n,#pad.night #hint,#pad.night #breath{color:#e8f1e7}
 #breath{left:0;right:0;top:46px;text-align:center;font-size:24px;color:#0c2622;opacity:0;transition:opacity .6s}
 </style>
 <div id="pad"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><canvas id="tile" aria-hidden="true"></canvas><h1>Forest synth</h1>
@@ -76,6 +77,7 @@ details p{margin:0 0 14px;color:var(--soft);max-width:62ch}details a{color:var(-
 #wb button:hover{background:var(--line);color:var(--ink)}#wb button:disabled{opacity:.35;background:none;color:var(--soft);cursor:default}
 #w-go .stop,#w-go[data-on] .go{display:none}#w-go[data-on] .stop{display:block}#w-go[data-on]{color:var(--hot)}
 #kapy{margin:8px 0 2px;font-size:15px;color:var(--soft)}
+#wx{margin:-4px 0 8px 30px;font-size:14px;line-height:1.35;color:var(--soft)}#wx a{color:inherit}
 #panel .row{padding:4px 0 0}#panel .row input{height:34px}
 #panel .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:15px;line-height:1.25}#panel .chk input{width:20px;height:20px;margin:0;accent-color:var(--hot);flex:none}
 </style>
@@ -85,16 +87,18 @@ details p{margin:0 0 14px;color:var(--soft);max-width:62ch}details a{color:var(-
 <button id="w-any"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>Surprise</button>
 <button id="w-go"><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg><span>Walk</span></button>
 <button id="w-del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>Remove</button></div>
-<p id="kapy">Käpy is asleep</p><div id="wm"></div>
-<label class="chk"><input type="checkbox" id="c-helper">Let Käpy make small changes of its own</label>
+<p id="kapy">Käpy is asleep</p>
 <style>
-#pre{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}#pre h2{font-size:16px;font-weight:600;margin:0 0 8px}
+#pre{margin:8px 0;padding:10px 0 12px;border:solid var(--line);border-width:1px 0}#pre h2{font-size:16px;font-weight:600;margin:0 0 8px}
 #chips{display:flex;flex-wrap:wrap;gap:8px;max-height:208px;overflow-y:auto;margin:-6px;padding:6px}
 #chips button{display:flex;align-items:center;gap:9px;max-width:100%;border:1px solid #47695f;border-radius:22px;min-height:40px;font-size:15px;padding:4px 14px 4px 10px;text-align:start;line-height:1.2;overflow-wrap:anywhere}
 #chips i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--c)}
 #chips button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#0d2622;font-weight:600}#chips button[aria-pressed=true] i{background:#0d2622}
 #chips #new{border-style:dashed;padding-left:16px}
 #acts{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px;font-size:15px}#acts button{padding:0;text-decoration:underline;text-underline-offset:4px;color:var(--soft)}#acts button:first-child{color:var(--ink)}
+@media (min-width:900px){   /* two columns, so that the open dock fits below the picture */
+  #panel{width:660px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}#kapy{grid-area:1/1;align-self:center;margin:0}#wb{grid-area:1/2}
+  #pre,#set{margin:8px 0 0;padding:10px 0 0;border-width:0;border-top:1px solid var(--line)}}
 #form{background:var(--bg);border-radius:14px;padding:14px;margin-top:10px}#form[hidden]{display:none}
 #form label[for=p-name]{display:block;font-weight:500;margin-bottom:6px}
 #p-name{width:100%;height:48px;border-radius:10px;border:1px solid #47695f;background:var(--bg);color:var(--ink);font:inherit;padding:0 14px}
@@ -106,6 +110,10 @@ details p{margin:0 0 14px;color:var(--soft);max-width:62ch}details a{color:var(-
 <section id="pre" aria-labelledby="pre-h"><h2 id="pre-h">Presets</h2><div id="chips"></div><div id="acts"></div>
 <form id="form" hidden><label for="p-name">Preset name</label><input id="p-name" maxlength="24" autocomplete="off" required>
 <fieldset id="sw"><legend>Colour</legend></fieldset><div class="btns"><button id="p-save">Save</button><button type="button" id="p-cancel">Cancel</button><button type="button" id="p-del">Delete</button></div></form></section>
+<div id="set"><div id="wm"></div>
+<label class="chk"><input type="checkbox" id="c-helper">Let Käpy make small changes of its own</label>
+<label class="chk"><input type="checkbox" id="c-wx">Follow the real weather</label><p id="wx" hidden><span id="wx-say" role="status"></span> <a id="wx-by" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div>
+
 </div></div>
 <div id="ses" role="group" aria-label="Session length"><button data-m="free">Open<small>No timer</small></button><button data-m="focus">Focus<small>25 minutes</small></button><button data-m="calm">Breathe<small>5 minutes</small></button></div>
 <div id="vol-box"></div><div id="groups"></div>
@@ -118,10 +126,10 @@ details p{margin:0 0 14px;color:var(--soft);max-width:62ch}details a{color:var(-
 <script>
 // ---------- sound engine: plain Web Audio, no libraries ----------
 const DEF={state:.5,forest:.5,vol:.7,cross:.6,bright:1400,sparse:.45,wander:9,timbre:.5,echo:.5,regen:.6,space:.6,push:.6,
-  drone:.5,melody:.5,answer:.5,bells:.5,pulse:.5,wind:.5,leaves:.5,stream:.5,bubbles:.5,song:.5,call:.5,trill:.5,crickets:.5,birds:.5,
+  drone:.5,melody:.5,answer:.5,bells:.5,pulse:.5,wind:.5,leaves:.5,stream:.5,bubbles:.5,song:.5,call:.5,trill:.5,crickets:.5,birds:.5,rain:0,
   flutter:.7,noise:.5,breath:.5,sub:0};
 // loudness of each voice when its slider sits in the middle
-const REF={drone:.125,melody:.24,answer:.054,bells:.17,pulse:.19,wind:.5,leaves:.13,stream:.5,bubbles:.09,song:.18,call:.11,trill:.055,crickets:.012,noise:.1,breath:.3,sub:.15};
+const REF={drone:.125,melody:.24,answer:.054,bells:.17,pulse:.19,wind:.5,leaves:.13,stream:.5,bubbles:.09,song:.18,call:.11,trill:.055,crickets:.012,rain:.2,noise:.1,breath:.3,sub:.15};
 const MAKEUP=1.05,LAND=1.18;   // group levels: synths, forest
 const mix=P=>({calm:Math.max(0,1-2*P.state),focus:Math.max(0,2*P.state-1),nature:Math.min(1,1.6*P.forest),music:Math.min(1,1.6*(1-P.forest))});
 
@@ -142,7 +150,7 @@ function tone(ctx,kind,m){const key=kind+m+'@'+ctx.sampleRate;if(TONES[key])retu
   let pk=0;for(let i=0;i<n;i++){if(i<R*.0012)d[i]*=i/(R*.0012);if(i>n-R*.2)d[i]*=(n-i)/(R*.2);pk=Math.max(pk,Math.abs(d[i]))}for(let i=0;i<n;i++)d[i]/=pk;
   return TONES[key]=b}
 
-function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
+function makeEngine(ctx,dest,P,seed=1,onNote=()=>{},lite=false){
   let sd=seed;const hash=(k,i)=>{let h=Math.imul(i^0x9e3779b9,0x85ebca6b)^Math.imul(k*7919+sd*104729,0xc2b2ae35);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return((h^h>>>15)>>>0)/4294967296};
   const drift=(k,x)=>{const i=Math.floor(x),f=x-i,s=f*f*(3-2*f);return hash(k,i)*(1-s)+hash(k,i+1)*s};
   const lerp=(x,a,b)=>a+x*(b-a),hz=m=>440*2**((m-69)/12);
@@ -153,21 +161,21 @@ function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
   // output, flutter stage (16 Hz loudness wobble), reverb, echo
   const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=12;lim.attack.value=.004;lim.release.value=.25;lim.connect(dest);
   const fl=G(1,lim),flDepth=G(0,fl.gain),flOsc=ctx.createOscillator();flOsc.frequency.value=16;flOsc.connect(flDepth);flOsc.start();
-  // long, dark reverb: twelve echoes feeding each other, about 8 seconds to fade, highs first. Far lighter than a recorded room
-  const RT=8,rev=G(1),synth=G(1,fl),droneRev=G(.5,rev),noteRev=G(.5,rev),duck=G(1,synth,droneRev);
+  // long, dark reverb: twelve echoes feeding each other, about 8 seconds to fade, highs first. Far lighter than a recorded room. Phones get six echoes, a little louder each
+  const RT=8,DLY=[.0617,.0719,.0797,.0887,.0971,.1063,.1171,.1277,.1381,.1493,.1621,.1777].filter((_,k)=>!lite||k%2===0),rev=G(1),synth=G(1,fl),droneRev=G(.5,rev),noteRev=G(.5,rev),duck=G(1,synth,droneRev);
   {const sp=ctx.createChannelSplitter(2),mg=ctx.createChannelMerger(2),wet=G(.42,fl);mg.connect(wet);rev.channelCount=2;rev.channelCountMode='explicit';rev.connect(sp);
     const mono=n=>{n.channelCount=1;n.channelCountMode='explicit';return n},dly=t=>{const d=mono(ctx.createDelay(.5));d.delayTime.value=t;return d};
     const smear=(from,out,t)=>{const i=mono(G(1)),d=dly(t),o=mono(G(1));from.connect(i,out);i.connect(d);d.connect(G(.62,i));i.connect(G(-.62,o));d.connect(G(1-.62*.62,o));return o};   // blurs single hits
-    const ins=[smear(smear(sp,0,.0131),0,.0373),smear(smear(sp,1,.0149),0,.0411)],sum=mono(G(-2/12));
-    [.0617,.0719,.0797,.0887,.0971,.1063,.1171,.1277,.1381,.1493,.1621,.1777].forEach((t,k)=>{const d=dly(t),h=mono(ctx.createBiquadFilter()),g=mono(G(Math.pow(10,-3*t/RT)));h.type='highshelf';h.frequency.value=1900;h.gain.value=-60*t*(1/1.7-1/RT);
-      ins[k%2].connect(G(k%4<2?.5:-.5,d));d.connect(h);h.connect(g);g.connect(d);g.connect(sum);sum.connect(d);const o=G(k%3?.7:-.7);g.connect(o);o.connect(mg,0,k%2)})}
+    const ins=[smear(smear(sp,0,.0131),0,.0373),smear(smear(sp,1,.0149),0,.0411)],sum=mono(G(-2/DLY.length)),lvl=.7*Math.sqrt(12/DLY.length);
+    DLY.forEach((t,k)=>{const d=dly(t),h=mono(ctx.createBiquadFilter()),g=mono(G(Math.pow(10,-3*t/RT)));h.type='highshelf';h.frequency.value=1900;h.gain.value=-60*t*(1/1.7-1/RT);
+      ins[k%2].connect(G(k%4<2?.5:-.5,d));d.connect(h);h.connect(g);g.connect(d);g.connect(sum);sum.connect(d);const o=G(k%3?lvl:-lvl);g.connect(o);o.connect(mg,0,k%2)})}
   // slow phaser on the drone: a notch that sweeps up and down every 10 seconds
   const ph=ctx.createBiquadFilter(),pl=ctx.createOscillator();ph.type='notch';ph.frequency.value=1282;ph.Q.value=.8;pl.type='triangle';pl.frequency.value=.1;pl.connect(G(2000,ph.detune));pl.start();ph.connect(duck);
   const land=G(1,fl),life=G(1,lim),lifeRev=G(.5,rev);
   const notes=G(1,synth);const dl=ctx.createDelay(2),fb=G(.5,dl),dlIn=G(.5,dl);dl.delayTime.value=.75;dl.connect(fb);dl.connect(synth);
   const bus={};const mk=(k,...to)=>bus[k]=G(0,...to);
   mk('drone',ph);mk('pulse',synth);for(const k of['melody','answer','bells'])mk(k,notes,dlIn,noteRev);
-  for(const k of['wind','leaves','stream'])mk(k,land);for(const k of['bubbles','crickets'])mk(k,life);for(const k of['song','call','trill'])mk(k,life,lifeRev);
+  for(const k of['wind','leaves','stream'])mk(k,land);for(const k of['bubbles','crickets','rain'])mk(k,life);for(const k of['song','call','trill'])mk(k,life,lifeRev);
   for(const k of['noise','breath','sub'])mk(k,lim);
 
   // noise loops, ends cross-faded so the loop has no seam
@@ -185,6 +193,12 @@ function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
     for(let k=0;k<114;k++){const s=(k+Math.random())/114*n|0,f=hz(64+Math.random()*24),up=2**((3+Math.random()*7)/12),len=(.05+Math.random()*.07)*R,v=.2+.8*Math.random(),p=(.2+Math.random()*.7)/2;let ph=0;
       for(let i=0;i<len*2.5;i++){ph+=2*Math.PI*f*Math.pow(up,Math.min(1,i/(R*.07)))/R;const y=Math.sin(ph)*v*Math.min(1,i/220)*Math.exp(-i/len*2.2),j=(s+i)%n;L[j]+=y*Math.sqrt(1-p);Q[j]+=y*Math.sqrt(p)}}
     loop(b,bus.bubbles)}
+  // rain: a soft hiss and many small drops, computed once into a loop. It is made only when rain is first heard
+  let raining=false;const startRain=()=>{raining=true;const R=22050,n=R*13,b=ctx.createBuffer(2,n,R),D=[b.getChannelData(0),b.getChannelData(1)];
+    for(const d of D){let lo=0,hi=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;lo+=(w-lo)*.6;hi+=(lo-hi)*.12;d[i]=(lo-hi)*.16}}
+    for(let k=0;k<1500;k++){const big=k%12===0,s=Math.random()*n|0,w=2*Math.PI*(big?500+Math.random()*900:1500+Math.random()*4500)/R,len=R*(big?.012+Math.random()*.02:.002+Math.random()*.006),v=(big?.5:.4)*Math.random()**2,p=Math.random();
+      for(let i=0;i<len*5;i++){const y=Math.sin(w*i)*v*Math.min(1,i/8)*Math.exp(-i/len),j=(s+i)%n;D[0][j]+=y*Math.sqrt(1-p);D[1][j]+=y*Math.sqrt(p)}}
+    loop(b,bus.rain)};
   const windV=G(.5,bus.wind),windF=F('bandpass',500,.8,windV);loop(pink,windF);
   const leafV=G(0,bus.leaves);loop(white,F('highpass',3500,.5,F('lowpass',9000,.5,leafV)));
   loop(brown,F('bandpass',500,.7,bus.stream));loop(pink,bus.noise,5);
@@ -225,7 +239,8 @@ function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
   // every quarter second: move the cables, then decide which voices speak
   function step(i){const t=t0+i*.25,cy=i/16,bar=Math.floor(cy),M=mix(P),steady=1-.75*M.focus,x=P.cross;
     const a=drift(1,cy/3),b=(drift(2,cy/5)+a*x)/(1+x),c=((Math.sin(cy/23*2*Math.PI)+1)/2+b*x)/(1+x);
-    const hm=Math.floor(bar/8)%4,root=ROOT[hm],T=P.timbre,br=P.bright*(1-.4*M.calm),birds=P.birds*steady,R=k=>hash(k,i);
+    const hm=Math.floor(bar/8)%4,root=ROOT[hm],T=P.timbre,br=P.bright*(1-.4*M.calm),birds=P.birds*steady,R=k=>hash(k,i),gust=P.gust||0;
+    if(P.rain>.01&&!raining)startRain();
     if(i%2===0){windF.frequency.setTargetAtTime(lerp(a,250,1100),t,.6);windV.gain.setTargetAtTime(lerp(a,.3,1),t,.6);leafV.gain.setTargetAtTime(a*a,t,.5);crV.gain.setTargetAtTime(c,t,1)}
     if(i%40===0)for(const p of[brV.gain,subV.gain]){p.setValueAtTime(0,t);p.linearRampToValueAtTime(1,t+4);p.linearRampToValueAtTime(.25,t+7);p.linearRampToValueAtTime(0,t+9.95)}
     if(M.music>0){
@@ -240,8 +255,10 @@ function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
       if(euc([3,5,2,7][bar%4],16,i+[0,3,5][bar%3])&&R(4)>Math.max(.5,P.sparse)){let m=deg(root,Math.floor(b*9))+24;if(R(8)>=T)m=snap(m,hm);both('bells',t,m,lerp(c,.2,.6)*steady,R(5)*1.6-.8,lean(7),br*4)}
       // wind chime: a gust knocks the five bamboo tubes together in a loose cluster
       const busy=(1-P.sparse)*1.8*steady;
-      if(i%4===0&&R(50)<(1-T)*busy*lerp(a*a,.06,.75)){const n=2+Math.floor(R(51)*(2+a*6));for(let k=0,s=t+R(52)*.1;k<n;k++){const u=Math.floor(hash(60+k,i)*5),m=snap(deg(root,[0,1,3,4,5][u])+24,hm);const v=lerp(hash(70+k,i),.5,1.7)*(1-k/n*.5),pan=(u-2)*.35;pluck('bamboo','bells',s,m,v,pan,br*6);onNote('bamboo',s,m,pan);s+=.035+hash(80+k,i)**2*.3}}
+      if(i%4===0&&R(50)<(1-T+.35*T*gust)*busy*lerp(a*a,.06,.75)*(1+gust)){const n=2+Math.floor(R(51)*(2+a*6));for(let k=0,s=t+R(52)*.1;k<n;k++){const u=Math.floor(hash(60+k,i)*5),m=snap(deg(root,[0,1,3,4,5][u])+24,hm);const v=lerp(hash(70+k,i),.5,1.7)*(1-k/n*.5),pan=(u-2)*.35;pluck('bamboo','bells',s,m,v,pan,br*6);onNote('bamboo',s,m,pan);s+=.035+hash(80+k,i)**2*.3}}
       // strum: the first five notes of the scale, like a five-string kantele
+      // rain on the instruments: soft, high single drops
+      if(i%2===1&&R(90)<P.rain*.3*steady)both('bells',t+R(91)*.2,snap(deg(root,Math.floor(R(92)*5))+36,hm),lerp(R(93),.1,.3),R(94)*1.6-.8,lean(95),br*3);
       if(i%16===8&&R(53)<T*busy*.6){const up=R(54)<.7,gap=lerp(R(55),.06,.17);for(let k=0;k<5;k++){const x=up?k:4-k,m=deg(root,x)+12,s=t+k*gap*(1+k*.08),pan=(x-2)*.22;pluck('kantele','bells',s,m,lerp(hash(90+k,i),.5,.9),pan,br*4);onNote('kantele',s,m,pan)}}
       if(i%2===0&&euc([1,3,2][bar%3],8,i/2)&&R(6)>P.sparse){note('pulse',t,deg(root,0)-12,{at:.02,dec:.6,dur:.5,rel:.05});duck.gain.setTargetAtTime(Math.max(.01,1-Math.sqrt(P.push)),t,.006);duck.gain.setTargetAtTime(1,t+.04,.45)}}
     if(M.nature>0){
@@ -249,6 +266,8 @@ function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
       const cnt=sl===0&&q===1?7:sl===2&&q===2?5:sl===2&&q===3?3:0;
       if(cnt&&i%4===0)for(let k=0;k<cnt;k++)if(hash(30+k,i)<birds*1.4){const n=Math.floor(drift(1,(cy+k/cnt/4)/3)*9),m=deg(root,n)+36,s=t+k/cnt;note('song',s,m,{at:.01,len:.16,bend:[(hash(40+k,i)-.5)*14,0,.07],pan:.6});onNote('song',s,m,.6)}
       const cs=bar%7;if(i%4===0&&birds>.02&&((cs===1&&(q===1||q===2))||(cs===4&&q<2))){const first=cs===1?q===1:q===0,m=deg(root,first?4:2)+24;note('call',t,m,{at:.05,len:.9,pan:-.6,v:birds*2});onNote('call',t,m,-.6)}
+      // an owl far away, on cold nights: one hoot, then a short and a long one
+      if(P.owl>.02&&i%16===4&&bar%5===3&&R(96)<.7){const m=deg(root,0)+(root>4?0:12);for(const[d,l]of[[0,.5],[1.5,.25],[1.9,.8]])note('call',t+d,m,{at:.07,hold:l*.4,len:l+.3,bend:[.6,0,.12],pan:.5,v:P.owl*steady})}
       const ts=bar%11;if(i%4===0&&birds>.02&&((ts===2&&q===2)||(ts===6&&q===1))){const m=deg(root,ts===2?2:5)+48;note('trill',t,m,{at:.15,hold:.5,len:1.1,vib:[19,1.2],pan:.3,v:birds*2});onNote('trill',t,m,.3)}}
   }
   return{apply(now=ctx.currentTime,tc=.08){const M=mix(P),s=(p,v)=>p.setTargetAtTime(v,now,tc);
@@ -263,6 +282,7 @@ function makeEngine(ctx,dest,P,seed=1,onNote=()=>{}){
 
 <script>
 { // ---------- app ----------
+const LITE=matchMedia('(hover:none) and (pointer:coarse)').matches;   // phones and tablets: a lighter reverb, a lower sample rate, fewer frames
 const $=q=>document.querySelector(q),KEY='forest-synth-v1',P={...DEF};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in DEF)if(Number.isFinite(s[k]))P[k]=s[k]}catch{}
 const pct=v=>Math.round(v*100)+'%',L=(k,n)=>[k,n,0,1,.01];
@@ -272,7 +292,7 @@ const GROUPS=[
  ['Focus and calm',[['flutter','Focus flutter',0,.9,.01,'A fast shimmer, 16 times a second. Only on the focus side'],['noise','Steady noise',0,1,.01,'Only on the focus side'],['breath','Breath swell',0,1,.01,'Rises for 4 seconds, falls for 6. Only on the calm side'],['sub','40 Hz tone',0,1,.01,'For a subwoofer or bass shaker, not headphones. Only on the calm side']]],
  ['Synth behaviour',[['cross','Cross-patching',0,1,.01,'How hard the slow voltages push each other'],['sparse','Sparseness',0,.95,.01],['wander','Melody range',2,16,1],['bright','Brightness',300,6000,10],['echo','Echo',0,.9,.01],['regen','Echo repeats',0,.85,.01],['space','Reverb',0,1,.01],['push','Pulse pushes drone',0,1,.01]]],
  ['Synth levels',[L('drone','Drone'),L('melody','Melody'),L('answer','Answer'),L('bells','Chimes and strums'),L('pulse','Pulse')]],
- ['Forest levels',[['birds','Bird activity',0,1,.01],L('wind','Wind'),L('leaves','Leaves'),L('stream','Stream'),L('bubbles','Bubbles'),L('song','Songbird'),L('call','Distant call'),L('trill','Trill'),L('crickets','Crickets')]]];
+ ['Forest levels',[['birds','Bird activity',0,1,.01],L('wind','Wind'),L('leaves','Leaves'),L('stream','Stream'),L('bubbles','Bubbles'),L('song','Songbird'),L('call','Distant call'),L('trill','Trill'),L('crickets','Crickets'),L('rain','Rain')]]];
 const show=(k,v)=>k==='mins'?v+' min':k==='wander'?v+' notes':k==='bright'?v+' Hz':k==='timbre'?(v<.03?'Bamboo':v>.97?'Kantele':v<.4?'Mostly bamboo':v>.6?'Mostly kantele':'Both'):pct(v);
 const row=([k,n,a,b,s,h])=>`<div class="row"><label for="c-${k}">${n}</label><output id="c-${k}-o" for="c-${k}"></output><input type="range" id="c-${k}" min="${a}" max="${b}" step="${s}">${h?`<small>${h}</small>`:''}</div>`;
 $('#vol-box').innerHTML=row(['timbre','Bamboo to kantele',0,1,.01])+row(VOL);
@@ -301,10 +321,41 @@ function drawP(){const c=cur(),e=edited();wasEd=e;document.documentElement.style
   $('#chips').replaceChildren(...presets.map(x=>{const b=document.createElement('button'),i=document.createElement('i');b.style.setProperty('--c',x.color);b.setAttribute('aria-pressed',x.id===act);b.append(i,x.name+(x.id===act&&e?' (changed)':''));b.onclick=()=>useP(x.id);return b}),Object.assign(document.createElement('button'),{id:'new',textContent:'+ Save current',onclick:()=>openF(null)}));if(had>=0)$('#chips').children[had]?.focus();
   const A=(t,f)=>Object.assign(document.createElement('button'),{textContent:t,onclick:f});
   $('#acts').replaceChildren(...(c?[...(e?[A('Save changes to '+c.name,()=>{c.p=snapP();c.walk=wk();keepP();drawP()}),A('Undo changes',()=>useP(c.id))]:[]),A('Rename or recolour',()=>openF(c))]:[]))}
-function useP(id){const c=presets.find(x=>x.id===id);if(!c)return;act=id;for(const k in DEF)if(k!=='vol'){const e=$('#c-'+k),v=c.p[k];P[k]=Number.isFinite(v)?Math.min(+e.max,Math.max(+e.min,v)):DEF[k];E[k]=P[k];paint(k)}walk.path=c.walk?c.walk.path:walk.path;walk.on=!!c.walk;if(c.walk){walk.mins=c.walk.mins;near()}keepW();paintW();save();keepP();eng?.apply(ctx.currentTime,.5);closeF();drawP();ui()}
+function useP(id){const c=presets.find(x=>x.id===id);if(!c)return;act=id;for(const k in DEF)if(k!=='vol'){const e=$('#c-'+k),v=c.p[k];P[k]=Number.isFinite(v)?Math.min(+e.max,Math.max(+e.min,v)):DEF[k];E[k]=goal(k);paint(k)}walk.path=c.walk?c.walk.path:walk.path;walk.on=!!c.walk;if(c.walk){walk.mins=c.walk.mins;near()}keepW();paintW();save();keepP();eng?.apply(ctx.currentTime,.5);closeF();drawP();ui()}
 function openF(c){if(!c&&!editing&&!$('#form').hidden)return $('#p-name').focus();editing=c;$('#p-name').value=c?c.name:'';$('#p-del').hidden=!c;$('#p-del').textContent='Delete';const used=presets.map(x=>x.color),pick=c?c.color:(COLORS.find(x=>!used.includes(x[1]))||COLORS[0])[1];
   document.querySelectorAll('#sw input').forEach(e=>e.checked=e.value===pick);$('#form').hidden=false;$('#p-name').focus()}
 function closeF(){$('#form').hidden=true;editing=null;leaveDock()}
+
+// ---------- the real weather: wxOff is added to the sliders, sky is for the picture ----------
+const XK='forest-synth-weather-v1',X0={on:false,lat:null,lon:null,at:0,now:null},sky={night:0,cloud:0,snow:0};let wx={...X0},wxOff={},wxMsg='',wxTry=0;
+const fin=Number.isFinite,c01=v=>Math.min(1,Math.max(0,v)),keepX=()=>{try{localStorage.setItem(XK,JSON.stringify(wx))}catch{}};
+try{const d=JSON.parse(localStorage.getItem(XK)||'{}');if(d.on===true&&fin(d.lat)&&fin(d.lon)){wx={...X0,on:true,lat:d.lat,lon:d.lon};if(fin(d.at)&&d.at<=Date.now()&&d.now&&['temp','rain','snow','cloud','wind','ms'].every(k=>fin(d.now[k]))){wx.at=d.at;wx.now=d.now}}}catch{}
+// what a slider aims for: its own value, plus the weather, plus Käpy's change. The focus side damps both
+const goal=(k,more=0)=>lim(k,P[k]+((wxOff[k]||0)+more)*(1-.6*Math.max(0,2*E.state-1)));
+// height of the sun in degrees, from place and clock alone. It works offline, and also where the sun stays down all day
+function sunHeight(lat,lon,ms){const r=Math.PI/180,S=a=>Math.sin(a*r),C=a=>Math.cos(a*r),d=ms/864e5-10957.5,g=357.529+.98560028*d,l=280.459+.98564736*d+1.915*S(g)+.02*S(2*g),dec=Math.asin(S(23.439)*S(l)),ra=Math.atan2(C(23.439)*S(l),C(l)),h=(280.46062+360.98564737*d+lon)*r-ra;
+  return Math.asin(S(lat)*Math.sin(dec)+C(lat)*Math.cos(dec)*Math.cos(h))/r}
+function weather(){const n=wx.on&&wx.now&&Date.now()-wx.at<72e5?wx.now:null,x=wx.on&&wx.lat!==null?c01((6-sunHeight(wx.lat,wx.lon,Date.now()))/14):0,N=x*x*(3-2*x),was={...sky};
+  const w=n?n.wind:0,r=n?n.rain:0,s=n?n.snow:0,warm=n?c01((n.temp-5)/13):.4;sky.night=N;sky.cloud=n?n.cloud:0;sky.snow=s;
+  wxOff={birds:-.4*N-.25*r-.25*s,song:-.2*N,crickets:N*(-.3+.75*warm)-.2*r-.3*s,wind:n?.45*w-.08-.1*s:0,leaves:n?.45*w-.08-.15*s:0,rain:.75*r,stream:.1*r-.1*s,
+    sparse:.12*N+.04*r+.05*s,wander:-2*N,bright:-300*N-150*s,echo:.1*N,space:.12*N+.12*s,melody:-.06*N};
+  E.gust=w;E.owl=N*(1-warm)*(1-r)*.9;
+  if(!on)for(const k in wxOff)E[k]=goal(k);
+  if(Math.abs(sky.night-drawnSky[0])>.02||Math.abs(sky.cloud-drawnSky[1])>.1)dirty=true;if(sky.snow!==was.snow)need();pad.classList.toggle('night',N>.5);
+  const amt=v=>v<.35?'light ':v>.7?'heavy ':'';
+  $('#c-wx').checked=wx.on;$('#wx').hidden=!wx.on&&!wxMsg;$('#wx-by').hidden=!n;
+  const t=wxMsg||[x>.95?'Night':x>.15?'Twilight':'Day',...(n?[r?amt(r)+'rain':s?amt(s)+'snow':n.cloud<.25?'clear':n.cloud>.75?'cloudy':'some clouds',Math.round(n.temp)+' °C','wind '+Math.round(n.ms)+' m/s']:['no weather data now'])].join(', ')+'.';if($('#wx-say').textContent!==t)$('#wx-say').textContent=t}
+function readWx(d){const c=d?.current;if(!c||!fin(c.temperature_2m)||!fin(c.weather_code))throw Error('no data');const v=(k,o=0)=>fin(c[k])?c[k]:o,code=c.weather_code,mm=v('precipitation')*3600/(c.interval>0?c.interval:900),ms=v('wind_speed_10m');
+  const snows=(code>=71&&code<=77)||code===85||code===86||v('snowfall')>0,wet=snows||(code>=51&&code<=67)||(code>=80&&code<=82)||code>=95,a=Math.max(wet?.2:mm>0?.1:0,mm>0?c01(Math.log(mm/.1)/Math.log(50)):0);
+  return{temp:c.temperature_2m,rain:snows?0:a,snow:snows?a:0,cloud:c01(v('cloud_cover')/100),wind:c01(((ms+v('wind_gusts_10m',ms))/2-2)/10),ms}}
+async function fetchWx(){const T=Date.now();if(!wx.on||wx.lat===null||(document.hidden&&!on)||T-wxTry<12e4||(wx.now&&T-wx.at<9e5))return;wxTry=T;const me=wx;
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${me.lat.toFixed(1)}&longitude=${me.lon.toFixed(1)}&current=temperature_2m,precipitation,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms`,{referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout?.(10000)});
+    if(!r.ok)throw Error(r.status);const now=readWx(await r.json());if(wx!==me)return;wx.now=now;wx.at=Date.now();keepX()}catch{}
+  if(wx===me)weather()}
+// the position is rounded to about 10 km before it is kept or sent
+function locate(quiet){const me=wx;navigator.geolocation.getCurrentPosition(p=>{if(wx!==me||!wx.on)return;const[a,b]=[p.coords.latitude,p.coords.longitude].map(v=>Math.round(v*10)/10);if(a!==wx.lat||b!==wx.lon){wx={...wx,lat:a,lon:b,at:0,now:null};wxTry=0}wxMsg='';keepX();weather();fetchWx()},
+  e=>{if(quiet||wx!==me)return;wx={...X0};wxMsg=e.code===1?'The browser did not allow the location.':'Could not find the location. Try again.';keepX();weather()},{maximumAge:36e5,timeout:15000})}
+function setWx(v){wx={...X0,on:v};wxTry=0;wxMsg='';if(v&&!navigator.geolocation){wx.on=false;wxMsg='This browser cannot give a location.'}else if(v)wxMsg='Asking for the location…';else keepX();weather();if(wx.on)locate(false)}
 
 let ctx,eng,out,keep,seed=Date.now()%1e6|0,on=false,mode='free',left=0,last=0,dirty=true,ending=false;const notes=[];
 const level=(v=on?1:0,tc=.12)=>out&&out.gain.setTargetAtTime(v*P.vol*P.vol*1.9,ctx.currentTime,tc);
@@ -313,8 +364,8 @@ function silence(){const n=80000,b=new Uint8Array(44+n).fill(128),d=new DataView
   w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
   const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;return a}
 function build(){notes.length=0;out=ctx.createGain();out.gain.value=0;const top=ctx.createDynamicsCompressor();top.threshold.value=-4;top.ratio.value=20;top.knee.value=3;top.attack.value=.002;top.release.value=.2;out.connect(top);top.connect(ctx.destination);   // safety stop at full volume
-  eng=makeEngine(ctx,out,E,seed,(k,t,m,p)=>{if(!document.hidden&&seen)notes.push({k,t,m,p})});eng.apply(ctx.currentTime,.01)}
-async function play(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});ctx.onstatechange=()=>{if(on&&ctx.state!=='running')halt()};keep=silence();build()}
+  eng=makeEngine(ctx,out,E,seed,(k,t,m,p)=>{if(!document.hidden&&seen)notes.push({k,t,m,p})},LITE);eng.apply(ctx.currentTime,.01)}
+async function play(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext,o={latencyHint:'playback'};try{ctx=new AC(LITE?{...o,sampleRate:32000}:o)}catch{ctx=new AC(o)}ctx.onstatechange=()=>{if(on&&ctx.state!=='running')halt()};keep=silence();build()}
   keep.play().catch(()=>{});
   try{await ctx.resume()}catch{}
   if(ctx.state!=='running'){$('#say').textContent='The browser blocked sound. Tap play again.';return}
@@ -326,7 +377,7 @@ function finish(){ending=true;level(0,2.5);const o=ctx.createOscillator(),g=ctx.
 function tick(){if(!on||!ctx)return;live((Date.now()-last)/1000);eng.run(ctx.currentTime+(document.hidden?4:.8));const n=Date.now();if(mode!=='free'&&!ending){left-=(n-last)/1000;if(left<=0){left=0;finish()}words()}last=n}
 // a worker keeps time, because page timers slow down when the screen is off
 try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})));w.onmessage=tick;w.onerror=()=>setInterval(tick,250)}catch{setInterval(tick,250)}
-document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden)frame()});
+document.addEventListener('visibilitychange',()=>{tick();if(!document.hidden){weather();fetchWx();frame()}});
 
 // ---------- Käpy: walks the path and now and then picks something to do ----------
 const DO={stroll:['is strolling',{}],nap:['is having a nap',{sparse:.2,birds:-.2,bright:-300}],kantele:['is playing the kantele',{timbre:.4,bells:.2,sparse:-.1}],bamboo:['is tapping bamboo',{timbre:-.4,bells:.2,sparse:-.05}],listen:['is listening to a bird',{birds:.4,melody:-.15,song:.1}],hum:['is humming',{echo:.2,space:.2,answer:.25,wander:3}]};
@@ -337,8 +388,8 @@ const tell=()=>{$('#kapy').textContent='Käpy '+(on?DO[doing][0]:'is asleep')};
 const at=u=>{const p=walk.path.pts,n=p.length,x=walk.path.loop?((u%1)+1)%1*n:Math.min(.99999,Math.max(0,u))*(n-1),i=Math.floor(x),f=x-i,a=p[i%n],b=p[(i+1)%n];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
 const near=()=>{let b=0,d=9;const N=200;for(let i=0;i<N;i++){const[x,y]=at(i/N),q=(x-E.state)**2+(y-E.forest)**2;if(q<d){d=q;b=i/N}}seg=b};
 function live(dt){dt=Math.min(dt,5);if(walk.helper){doT-=dt;if(doT<=0)choose()}
-  const off=walk.helper?DO[doing][1]:{},steady=1-.6*Math.max(0,2*E.state-1);
-  for(const k in DEF)if(k!=='vol'&&k!=='state'&&k!=='forest'){const w=lim(k,P[k]+(off[k]||0)*steady);if(E[k]!==w)E[k]=Math.abs(w-E[k])<1e-4?w:E[k]+(w-E[k])*(1-Math.exp(-dt/6))}
+  const off=walk.helper?DO[doing][1]:{};
+  for(const k in DEF)if(k!=='vol'&&k!=='state'&&k!=='forest'){const w=goal(k,off[k]);if(E[k]!==w)E[k]=Math.abs(w-E[k])<1e-4?w:E[k]+(w-E[k])*(1-Math.exp(-dt/6))}
   if(walk.on&&walk.path){seg+=dirn*pace*dt/(walk.mins*60);if(!walk.path.loop){if(seg>=1){seg=1;dirn=-1}if(seg<=0){seg=0;dirn=1}}
     const[x,y]=at(seg),q=1-Math.exp(-dt/2.5);E.state+=(x-E.state)*q;E.forest+=(y-E.forest)*q}
   sinceA+=dt;if(sinceA>=1){sinceA=0;eng.apply(ctx.currentTime,.7);if(walk.on)words();if(walk.on&&Math.abs(E.state-drawnState)>.03)dirty=true}}
@@ -368,6 +419,7 @@ dock.addEventListener('focusout',e=>{if(e.relatedTarget&&!dock.contains(e.relate
 dockB.onclick=()=>ink?drawMode(false):openDock(!pinned,true);
 addEventListener('pointerdown',e=>{if(dock.classList.contains('open')&&!dock.contains(e.target)){closeF();openDock(false)}},true);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ink)drawMode(false);else if(!$('#form').hidden){closeF();dockB.focus()}else if(dock.classList.contains('open')){if(dock.contains(document.activeElement))dockB.focus();openDock(false)}});
+$('#c-wx').onchange=e=>setWx(e.target.checked);
 $('#w-draw').onclick=()=>drawMode(true);
 $('#w-any').onclick=()=>setPath(wander());
 $('#w-go').onclick=()=>{if(walk.on)return stopWalk();walk.on=true;near();keepW();paintW();mark()};
@@ -389,18 +441,20 @@ $('#p-cancel').onclick=closeF;
 $('#p-del').onclick=e=>{if(e.target.textContent==='Delete'){e.target.textContent='Tap again to delete';return}presets=presets.filter(x=>x!==editing);act=null;keepP();closeF();drawP();ui()};
 $('#ses').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.m)};
 $('#again').onclick=()=>{seed=Math.random()*1e6|0;if(!ctx)return play();eng.reseed(seed);play()};
-$('#reset').onclick=()=>{walk.on=false;keepW();paintW();for(const k in DEF){P[k]=E[k]=DEF[k];paint(k)}act=null;keepP();save();eng?.apply();level();dirty=true;drawP();ui()};
+$('#reset').onclick=()=>{walk.on=false;keepW();paintW();for(const k in DEF){P[k]=DEF[k];E[k]=goal(k);paint(k)}act=null;keepP();save();eng?.apply();level();dirty=true;drawP();ui()};
 document.addEventListener('input',e=>{if(e.target.type==='range'){if(e.target.id==='c-mins'){walk.mins=+e.target.value;paintW();mark()}else set(e.target.id.slice(2),+e.target.value)}else if(e.target.id==='c-helper'){walk.helper=e.target.checked;if(!walk.helper)mind('stroll');keepW()}});
 
 // ---------- scene ----------
-const pad=$('#pad'),[cB,cM,cF,cT,cK]=pad.querySelectorAll('canvas'),gM=cM.getContext('2d'),gK=cK.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');let W=0,H=0,shown=null,drawnState=-9,seen=true;
-const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),blendC=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`};
+const pad=$('#pad'),[cB,cM,cF,cT,cK]=pad.querySelectorAll('canvas'),gM=cM.getContext('2d'),gK=cK.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');let W=0,H=0,shown=null,drawnState=-9,drawnSky=[0,0],seen=true;
+const hex=h=>h[0]==='#'?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):h.match(/\d+/g).map(Number),blendC=(a,b,t)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`};
 const rnd=(k,i)=>{const s=Math.sin(k*127.1+i*311.7)*43758.5453;return s-Math.floor(s)};
-const DUSK=['#86a3b0','#f3b79b','#93a09d','#5d7a76','#2f534c','#0d2622'],DAY=['#7fc0c4','#eef5da','#a3cbb6','#5f9c86','#2b6655','#0d2622'];
+const DUSK=['#86a3b0','#f3b79b','#93a09d','#5d7a76','#2f534c','#0d2622'],DAY=['#7fc0c4','#eef5da','#a3cbb6','#5f9c86','#2b6655','#0d2622'],NIGHT=['#0a1730','#2c3f5e','#263c50','#1c3341','#132a31','#0d2622'];
 const layer=c=>{const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}const x=c.getContext('2d');x.setTransform(c.width/W,0,0,c.height/H,0,0);x.clearRect(0,0,W,H);return x};
 function trees(x,n,col,base,size,gap){x.fillStyle=col;x.beginPath();x.moveTo(0,H);const gy=u=>H*base+Math.sin(u/W*5+n*2)*H*.025+Math.sin(u/W*13+n)*H*.012;for(let u=0;u<=W+8;u+=8)x.lineTo(u,gy(u));x.lineTo(W,H);x.fill();
   for(let i=-1;i*gap<W+gap;i++){const u=(i+rnd(n,i))*gap,h=H*size*(.6+.7*rnd(n+9,i)),w=h*.19,y=gy(u)+6;const k=6,th=h/k;x.beginPath();for(let j=0;j<k;j++){const top=y-h+h*.92*j/k-(j?th*.35:0),bot=y-h+h*.92*(j+1)/k,ww=w*((j+1)/k)**.9;x.moveTo(u,top);x.quadraticCurveTo(u+ww*.3,bot-th*.35,u+ww,bot);x.quadraticCurveTo(u,bot-th*.28,u-ww,bot);x.quadraticCurveTo(u-ww*.3,bot-th*.35,u,top)}x.rect(u-w*.09,y-h*.12,w*.18,h*.16);x.fill()}}
-function scene(){const s=drawnState=E.state,C=DUSK.map((c,i)=>blendC(c,DAY[i],s));let x=layer(cB);const k=x.createLinearGradient(0,0,0,H*.8);k.addColorStop(0,C[0]);k.addColorStop(1,C[1]);x.fillStyle=k;x.fillRect(0,0,W,H);trees(x,1,C[2],.6,.2,Math.max(20,H*.06));
+function scene(){const s=drawnState=E.state,[N,cl]=drawnSky=[sky.night,sky.cloud],C=DUSK.map((c,i)=>blendC(blendC(c,DAY[i],s),NIGHT[i],N));let x=layer(cB);const k=x.createLinearGradient(0,0,0,H*.8);k.addColorStop(0,C[0]);k.addColorStop(1,C[1]);x.fillStyle=k;x.fillRect(0,0,W,H);
+  if(N>.3){x.fillStyle='#fffdf0';for(let i=0,m=Math.min(140,W*H/5000)*(1-.9*cl);i<m;i++){x.globalAlpha=(N-.3)/.7*(.25+.65*rnd(21,i));x.beginPath();x.arc(rnd(22,i)*W,rnd(23,i)*H*.6,.5+rnd(24,i)*.9,0,7);x.fill()}x.globalAlpha=1}
+  trees(x,1,C[2],.6,.2,Math.max(20,H*.06));
   x=layer(cF);trees(x,2,C[3],.7,.27,Math.max(28,H*.095));trees(x,3,C[4],.82,.36,Math.max(44,H*.16));trees(x,4,C[5],.965,.42,Math.max(90,H*.34));dirty=false}
 function size(){W=pad.clientWidth;H=pad.clientHeight;if(!W)return;cM.width=W;cM.height=H;cK.width=300;cK.height=440;dirty=pathDirty=true;draw()}
 const xy=(a,b)=>[56+a*(W-112),112+b*(H-178)],un=e=>{const b=pad.getBoundingClientRect(),q=v=>Math.min(1,Math.max(0,v));return[q((e.clientX-b.left-56)/(W-112)),q((e.clientY-b.top-112)/(H-178))]},spot=()=>xy(E.state,E.forest);
@@ -434,13 +488,18 @@ function trail(){pathDirty=false;const g=layer(cT);if(ink?.length>1)line(g,ink,f
 // three slow wisps drift along the path, behind the near trees
 function breeze(g,T){g.strokeStyle='#fffdf0';g.lineWidth=2;const N=16,p=(k,j)=>{const u=(T*.012+k/3)%1+j/N*.09,[x,y]=xy(...at(u));return[x,y+Math.sin(T*.6+j*.45+k*2)*4]};
   for(let k=0;k<3;k++){const h=(T*.012+k/3)%1,ends=walk.path.loop?1:Math.sin(Math.PI*h);let a=p(k,0);for(let j=1;j<=N;j++){const b=p(k,j);g.globalAlpha=.2*ends*Math.sin(Math.PI*(j-.5)/N);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();a=b}}g.globalAlpha=1}
+// rain is one path with one stroke. Snow is small slow dots. Both fall behind the near trees
+function fall(g,T){const drop=(i,sp)=>{const q=rnd(31,i)+T*sp*(.8+.4*rnd(32,i)),c=Math.floor(q);return[rnd(33+c%97,i)*(W+60)-30,(q-c)*(H*.95+20)-20]},lean=(E.gust||0)*7,wide=Math.min(2,Math.max(1,W/640));
+  if(E.rain>.03){g.strokeStyle='#f4fafc';g.globalAlpha=.6-.3*sky.night;g.lineWidth=1.3;g.beginPath();for(let i=0,n=(8+Math.min(1,E.rain)*45)*wide;i<n;i++){const[x,y]=drop(i,1.5);g.moveTo(x-lean,y-13);g.lineTo(x,y)}g.stroke()}
+  if(sky.snow>0){g.fillStyle='#fffdf0';g.globalAlpha=.75;g.beginPath();for(let i=0,n=(15+sky.snow*40)*wide;i<n;i++){const[x,y]=drop(i,.09+(E.gust||0)*.05),u=x+Math.sin(T*.7+i)*9,z=1+rnd(35,i)*1.3;g.moveTo(u+z,y);g.arc(u,y,z,0,7)}g.fill()}g.globalAlpha=1}
 function draw(){if(!W)return;if(dirty){scene();dirty=false}if(pathDirty)trail();const T=performance.now()/1000;gM.clearRect(0,0,W,H);
-  const [x,y]=spot(),calm=mix(E).calm,ph=on?eng.breath():0,lift=on&&calm>0?(ph<4?ph/4:1-(ph-4)/6):0,e=lift*lift*(3-2*lift),r=Math.min(W,H)*.08*(1+(still.matches?0:e*.8*calm)),sun=cur()?cur().color:blendC('#ff7d5c','#ffd84d',E.state);let g=gM;
+  const [x,y]=spot(),calm=mix(E).calm,ph=on?eng.breath():0,lift=on&&calm>0?(ph<4?ph/4:1-(ph-4)/6):0,e=lift*lift*(3-2*lift),r=Math.min(W,H)*.08*(1+(still.matches?0:e*.8*calm)),accent=cur()?cur().color:'#ff9a5c',low=E.forest,sun=blendC(low<.5?blendC('#fff1d0','#ffc36b',low*2):blendC('#ffc36b','#ff7a45',low*2-1),low<.5?'#e6ecf5':blendC('#e6ecf5','#f0dcb8',low*2-1),sky.night);let g=gM;   // orange near the horizon, warm white high up, a pale moon at night
+  if(on&&!still.matches)fall(g,T);
   if(on&&walk.on&&walk.path&&!ink&&!still.matches)breeze(g,T);
   g.fillStyle=sun;g.globalAlpha=.22;g.beginPath();g.arc(x,y,r*1.7,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.arc(x,y,r,0,7);g.fill();
   const now=ctx?ctx.currentTime:0;for(let i=notes.length-1;i>=0;i--)if(now-notes[i].t>3.4)notes.splice(i,1);
   if(!still.matches)for(const n of notes){const q=(now-n.t)/3.2;if(q<0||q>1)continue;const nx=W*(.5+n.p*.55),bird=n.k==='song'||n.k==='trill'||n.k==='call',ny=H*(.68-(n.m-48)/64*.56);g.globalAlpha=(1-q)*.9;
-    if(bird){g.strokeStyle='#0c2622';g.lineWidth=2;const u=nx+q*26,v=ny-q*14,z=6;g.beginPath();g.moveTo(u-z,v-3);g.quadraticCurveTo(u-2,v-4,u,v);g.quadraticCurveTo(u+2,v-4,u+z,v-3);g.stroke()}
+    if(bird){g.strokeStyle=sky.night>.5?'#c9d6e2':'#0c2622';g.lineWidth=2;const u=nx+q*26,v=ny-q*14,z=6;g.beginPath();g.moveTo(u-z,v-3);g.quadraticCurveTo(u-2,v-4,u,v);g.quadraticCurveTo(u+2,v-4,u+z,v-3);g.stroke()}
     else if(n.k==='bamboo'){g.fillStyle='#fffdf0';g.save();g.translate(nx,ny+q*10);g.rotate(Math.sin(q*14)*.25*(1-q));g.beginPath();g.roundRect(-2.5,-9,5,18,2.5);g.fill();g.restore()}
     else{g.fillStyle='#fffdf0';g.beginPath();g.arc(nx,ny,4*(1-q*.4),0,7);g.fill();g.strokeStyle='#fffdf0';g.lineWidth=1.2;g.beginPath();g.arc(nx,ny,4+q*24,0,7);g.stroke()}}
   g.globalAlpha=1;
@@ -448,12 +507,12 @@ function draw(){if(!W)return;if(dirty){scene();dirty=false}if(pathDirty)trail();
   g=gK;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,150,220);cK.style.transform=`translate(${(x-75).toFixed(1)}px,${(y-150).toFixed(1)}px)`;
   if(E.forest>.45){g.fillStyle=sun;g.globalAlpha=Math.min(1,(E.forest-.45)*6);g.beginPath();g.arc(75,150,r,0,7);g.fill();g.globalAlpha=1}
   g.strokeStyle='#fffdf0';g.lineWidth=2.5;g.beginPath();g.arc(75,150,r,0,7);g.stroke();
-  hop=Math.max(0,hop-.09);feet=[x,y-r];kapy(g,75,151-r,Math.min(1.25,Math.max(.95,H/430)),on?doing:'nap',on?T:0,sun);
+  hop=Math.max(0,hop-.09);feet=[x,y-r];kapy(g,75,151-r,Math.min(1.25,Math.max(.95,H/430)),on?doing:'nap',on?T:0,accent);
   const w=on&&calm>.28?(ph<4?'Breathe in':'Breathe out'):'';if(w!==shown){shown=w;const b=$('#breath');if(w)b.textContent=w;b.style.opacity=w?1:0}}
-// 20 frames a second is enough here. Ten after half a minute without a touch. Nothing is drawn when paused, hidden or scrolled away
+// 20 frames a second is enough here, 14 on a phone. Half of that after half a minute without a touch. Nothing is drawn when paused, hidden or scrolled away
 let timer=0,want=true,touched=Date.now();for(const k of['pointerdown','keydown'])addEventListener(k,()=>{touched=Date.now()},true);
 const need=()=>{want=pathDirty=true};
-function frame(){clearTimeout(timer);if(document.hidden)return;timer=setTimeout(()=>requestAnimationFrame(()=>{if(seen&&(on||dirty||pathDirty||held||want||hop>0)){want=false;draw()}frame()}),still.matches?250:Date.now()-touched>30000?95:45)}
+function frame(){clearTimeout(timer);if(document.hidden)return;timer=setTimeout(()=>requestAnimationFrame(()=>{if(seen&&(on||dirty||pathDirty||held||want||hop>0)){want=false;draw()}frame()}),still.matches?250:(Date.now()-touched>30000?2:1)*(LITE?70:46))}
 const io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;want=true});io.observe(pad);
 let held=false,poke=null;const move=e=>{const[a,b]=un(e),q=v=>Math.round(v*100)/100;let s=q(a);if(Math.abs(s-.5)<.03)s=.5;set('state',s);set('forest',q(b))};
 pad.onpointerdown=e=>{held=true;pad.setPointerCapture(e.pointerId);if(ink){ink=[un(e)];pathDirty=true;return}const b=pad.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
@@ -463,7 +522,8 @@ pad.onpointermove=e=>{if(!held)return;if(ink){const p=un(e),q=ink.at(-1);if(Math
 pad.onpointerup=()=>{held=false;dirty=true;if(poke){poke=null;hop=1;if(walk.helper){const o=Object.keys(DO).filter(k=>k!==doing&&k!=='stroll');mind(o[Math.random()*o.length|0])}return}
   if(ink){const p=ink.length>3?smooth(ink):null;if(p){drawMode(false);setPath(p)}else{ink=[];pathDirty=true;$('#hint').textContent='A bit longer, please'}}};
 pad.onpointercancel=()=>{held=false;poke=null;if(ink)ink=[]};
-for(const k in DEF)paint(k);if(walk.on)near();paintW();drawP();
+for(const k in DEF)paint(k);if(walk.on)near();paintW();drawP();weather();fetchWx();setInterval(()=>{weather();fetchWx()},60000);
+if(wx.on)navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate(true)},()=>{});
 const ro=new ResizeObserver(size);ro.observe(pad);ui();frame();
 // works offline after the first visit
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
